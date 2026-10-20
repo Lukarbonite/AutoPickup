@@ -1,0 +1,69 @@
+// Keeps libs/ (gitignored) filled with the optional-mod jars listed in gradle/compat-libs.json.
+//
+// Applied from settings.gradle, so it runs before any project is configured. It has to: Loom reads
+// and checksums its mod dependencies, including the libs/ jars, while configuring a project, so a
+// missing jar fails configuration ("Failed to setup Minecraft ... Failed to compute checksum") before
+// any task could fetch it. Every build checks each file's SHA-1 (about 0.1 s for all of them), and
+// anything missing or different is downloaded (or taken out of the jar that bundles it) and checked.
+
+def manifestFile = new File(settingsDir, 'gradle/compat-libs.json')
+
+def sha1 = { byte[] bytes -> java.security.MessageDigest.getInstance('SHA-1').digest(bytes).encodeHex().toString() }
+
+/** Fetches every listed jar that is missing or does not match its SHA-1; returns how many it fetched. */
+def fetchCompatLibs = { ->
+    def manifest = new groovy.json.JsonSlurper().parse(manifestFile)
+    def fileOf = { e -> new File(settingsDir, e.path as String) }
+    def present = { e ->
+        def f = fileOf(e)
+        f.isFile() && f.length() == (e.size as long) && sha1(f.bytes) == e.sha1
+    }
+    def missing = manifest.libs.findAll { !present(it) }
+    if (missing.isEmpty()) return 0
+    if (gradle.startParameter.offline) {
+        throw new GradleException("libs/ is missing ${missing.size()} optional-mod jar(s) and Gradle is offline: "
+                + missing.collect { it.path }.join(', '))
+    }
+
+    def install = { e, byte[] bytes ->
+        def actual = sha1(bytes)
+        if (actual != e.sha1) throw new GradleException("${e.path}: expected SHA-1 ${e.sha1}, got ${actual}")
+        def f = fileOf(e)
+        f.parentFile.mkdirs()
+        def part = new File(f.parentFile, f.name + '.part')
+        part.bytes = bytes
+        java.nio.file.Files.move(part.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
+
+    int fetched = 0
+    // Plain downloads first, then the jars taken out of them
+    (missing.findAll { it.url } + missing.findAll { it.from }).each { e ->
+        byte[] bytes
+        if (e.url) {
+            logger.lifecycle("compat-libs: downloading ${e.path}")
+            def conn = URI.create(e.url as String).toURL().openConnection()
+            // Modrinth asks API and CDN clients to identify themselves
+            conn.setRequestProperty('User-Agent', 'lukarbonite/AutoPickup build (compat-libs)')
+            conn.connectTimeout = 30000
+            conn.readTimeout = 120000
+            bytes = conn.inputStream.withCloseable { it.bytes }
+        } else {
+            def source = new File(settingsDir, e.from as String)
+            logger.lifecycle("compat-libs: extracting ${e.path} from ${e.from}")
+            new java.util.zip.ZipFile(source).withCloseable { zip ->
+                def entry = zip.getEntry(e.entry as String)
+                if (entry == null) throw new GradleException("${e.from} has no ${e.entry}")
+                bytes = zip.getInputStream(entry).withCloseable { it.bytes }
+            }
+        }
+        install(e, bytes)
+        fetched++
+    }
+    return fetched
+}
+
+// Every build, before projects are configured
+fetchCompatLibs()
+
+// For the root build's fetchLibs task
+gradle.ext.fetchCompatLibs = fetchCompatLibs

@@ -17,6 +17,9 @@ pluginManagement {
 
 rootProject.name = 'autopickup'
 
+// Fetch the optional-mod jars in libs/ before any project is configured (see the script for why)
+apply from: 'gradle/compat-libs.gradle'
+
 // ─── Shared source containers (no build output, Java source only) ────────────
 include ':core'     // Minecraft-free logic shared by every version, 1.12.2 included
 include ':common'   // Mojang-mapped API, mixins and version interface over :core (1.16.5+)

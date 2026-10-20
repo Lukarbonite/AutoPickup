@@ -18,53 +18,15 @@ subprojects {
     }
 }
 
-// Downloads the optional mods listed in gradle/compat-libs.json into libs/ (gitignored), which the
-// version builds compile against. Files already present with the right SHA-1 are left alone; any
-// download that does not match its SHA-1 fails the task. CI runs it before building.
+// Fetches the optional-mod jars in libs/ without building anything. Every Gradle run already does this
+// before configuring projects (gradle/compat-libs.gradle, applied from settings.gradle), so this task
+// only reports the result: ./gradlew fetchLibs
 tasks.register('fetchLibs') {
     group = 'build setup'
-    description = 'Downloads the optional-mod jars the version builds compile against into libs/.'
-    def manifestFile = rootProject.file('gradle/compat-libs.json')
-    inputs.file(manifestFile)
+    description = 'Fetches the optional-mod jars in libs/ that are missing or fail their SHA-1 check.'
     doLast {
-        def manifest = new groovy.json.JsonSlurper().parse(manifestFile)
-        def sha1 = { byte[] bytes -> java.security.MessageDigest.getInstance('SHA-1').digest(bytes).encodeHex().toString() }
-        def present = { e -> def f = rootProject.file(e.path); f.isFile() && sha1(f.bytes) == e.sha1 }
-        def install = { e, byte[] bytes ->
-            def actual = sha1(bytes)
-            if (actual != e.sha1) throw new GradleException("${e.path}: expected SHA-1 ${e.sha1}, got ${actual}")
-            def f = rootProject.file(e.path)
-            f.parentFile.mkdirs()
-            def part = new File(f.parentFile, f.name + '.part')
-            part.bytes = bytes
-            java.nio.file.Files.move(part.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-        }
-
-        int fetched = 0
-        // Plain downloads first, then the jars taken out of them
-        (manifest.libs.findAll { it.url } + manifest.libs.findAll { it.from }).each { e ->
-            if (present(e)) return
-            byte[] bytes
-            if (e.url) {
-                logger.lifecycle("Downloading ${e.path}")
-                def conn = URI.create(e.url).toURL().openConnection()
-                // Modrinth asks API and CDN clients to identify themselves
-                conn.setRequestProperty('User-Agent', 'lukarbonite/AutoPickup build (fetchLibs)')
-                conn.connectTimeout = 30000
-                conn.readTimeout = 120000
-                bytes = conn.inputStream.withCloseable { it.bytes }
-            } else {
-                logger.lifecycle("Extracting ${e.path} from ${e.from}")
-                new java.util.zip.ZipFile(rootProject.file(e.from)).withCloseable { zip ->
-                    def entry = zip.getEntry(e.entry)
-                    if (entry == null) throw new GradleException("${e.from} has no ${e.entry}")
-                    bytes = zip.getInputStream(entry).withCloseable { it.bytes }
-                }
-            }
-            install(e, bytes)
-            fetched++
-        }
-        logger.lifecycle("fetchLibs: ${fetched} fetched, ${manifest.libs.size() - fetched} already present")
+        int fetched = gradle.fetchCompatLibs()
+        logger.lifecycle("fetchLibs: every jar in libs/ matches gradle/compat-libs.json (${fetched} fetched just now)")
     }
 }
 

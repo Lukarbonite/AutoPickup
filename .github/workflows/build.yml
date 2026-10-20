@@ -9,13 +9,19 @@ on: [pull_request, push]
 jobs:
   build:
     runs-on: ubuntu-24.04
+    env:
+      # No toolchain resolver is configured, so every Gradle run is pointed at the JDKs installed below.
+      # Even configuration needs it: the 1.12.2 module (RetroFuturaGradle) looks up its Java 8 toolchain then.
+      GRADLE_TOOLCHAINS: >-
+        -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64,JAVA_HOME_25_X64
+        -Porg.gradle.java.installations.auto-download=false
     steps:
       - name: checkout repository
         uses: actions/checkout@v4
       - name: validate gradle wrapper
         uses: gradle/actions/wrapper-validation@v4
       - name: setup jdks
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           # 8: 1.12.2 and 1.16.5 runtimes; 17/21: 1.20.1 to 1.21.11; 25: the 26.x modules.
           # The last one listed becomes JAVA_HOME, which runs Gradle itself.
@@ -36,17 +42,11 @@ jobs:
         with:
           path: libs
           key: compat-libs-${{ hashFiles('gradle/compat-libs.json') }}
-      - name: fetch optional-mod jars
-        # Downloads anything the cache did not have from Modrinth / Maven, checking every SHA-1.
-        run: ./gradlew fetchLibs
       - name: build
-        # Every version module (all 16 jars) plus the core tests. --continue keeps going past a failing
-        # version, so one run reports them all. No toolchain resolver is configured, so point Gradle at
-        # the JDKs installed above.
-        run: >
-          ./gradlew build --continue
-          -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64,JAVA_HOME_25_X64
-          -Porg.gradle.java.installations.auto-download=false
+        # Every version module (all 16 jars) plus the core tests. Optional-mod jars the cache did not have
+        # are fetched and SHA-1 checked before any project is configured (gradle/compat-libs.gradle).
+        # --continue keeps going past a failing version, so one run reports them all.
+        run: ./gradlew build --continue $GRADLE_TOOLCHAINS
       - name: capture build artifacts
         uses: actions/upload-artifact@v4
         with:
