@@ -1,14 +1,15 @@
 // MC 1.16.5, Fabric: Mojang mappings, Java 8 bytecode (compiled with the Java 21 toolchain)
 plugins {
     id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
-    id 'maven-publish'
+    id 'autopickup.mod'
 }
 
 version = "${mod_version}+${minecraft_version}"
 
-base {
-    archivesName = "${archives_base_name}-fabric"
-}
+// The vanilla launcher runs 1.16.5 on Java 8, so everything here, including common/, must be Java 8 bytecode.
+autopickup.mod(loader: 'fabric', toolchain: 21, release: 8,
+        java: [':common', 'core', '..'],
+        resources: ['..'])
 
 repositories {
     mavenLocal()
@@ -19,34 +20,6 @@ loom {
     mixin {
         defaultRefmapName = "autopickup.refmap.json"
     }
-}
-
-sourceSets {
-    main {
-        java {
-            srcDirs += [
-                project(':common').file('src/main/java'),
-                rootProject.file('core/src/main/java'),
-                file('../src/main/java')
-            ]
-        }
-        resources {
-            srcDirs += [
-                file('../src/main/resources')
-            ]
-        }
-    }
-}
-
-java {
-    toolchain { languageVersion = JavaLanguageVersion.of(21) }
-    withSourcesJar()
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
-    // The vanilla launcher runs 1.16.5 on Java 8, so everything here, including common/, must be Java 8 bytecode.
-    options.release  = 8
 }
 
 dependencies {
@@ -68,17 +41,3 @@ processResources {
     }
 }
 
-jar {
-    from(rootProject.file("LICENSE")) {
-        rename { "${it}_${project.base.archivesName.get()}" }
-    }
-}
-
-publishing {
-    publications {
-        create("mavenJava", MavenPublication) {
-            artifactId = "${archives_base_name}-fabric"
-            from components.java
-        }
-    }
-}

@@ -38,7 +38,8 @@ AutoPickup uses a flexible three-tier permission system:
 
 1. **Server Defaults** - Global fallback settings
 2. **Admin Overrides** - Per-player forced settings (highest priority)
-3. **Client Preferences** - Individual player choices (only if server allows)
+3. **Client Preferences** - Individual player choices (only if the server allows them, and only once
+   the player's client has sent them; players without the mod start with the server defaults)
 
 ### 🖥️ Configuration Menu (Client)
 
@@ -60,59 +61,71 @@ Otherwise, use /autopickup gui
 
 ---
 
-### 📜 Commands (Server Admin)
+### 📜 Commands
 
-Server operators (OP Level 2+) can manage global defaults and player overrides using `/autopickup`.
+Everyone can run `/autopickup` and `/autopickup gui`. Changing the global configuration, or another
+player's settings, requires being a server operator.
 
-#### Menu Access
+#### Status and Menu
 
-| Command           | Description                              |
-|:------------------|:-----------------------------------------|
-| `/autopickup gui` | Access to configuration menu via command |
+| Command           | Description                                      |
+|:------------------|:-------------------------------------------------|
+| `/autopickup`     | Display the server's settings and, for a player, their own (see below) |
+| `/autopickup gui` | Open the configuration menu (needs the client mod) |
 
-#### Global Configuration
+A player sees three columns; the console sees only the first two:
 
-| Command | Description                                    | Default |
-|:--------|:-----------------------------------------------|:--------|
-| `/autopickup` | Display current configuration status           | - |
-| `/autopickup master <true\|false>` | Master toggle - disables mod entirely if false | `true` |
-| `/autopickup blocks <true\|false>` | Autopickup items from broken blocks            | `true` |
-| `/autopickup blockxp <true\|false>` | Autopickup experience from broken blocks       | `true` |
-| `/autopickup mobloot <true\|false>` | Autopickup loot from killed mobs               | `false` |
-| `/autopickup mobxp <true\|false>` | Autopickup experience from killed mobs         | `false` |
-| `/autopickup splitmobloot <true\|false>` | Share mob loot among nearby attackers          | `false` |
-| `/autopickup splitmobxp <true\|false>` | Share mob XP among nearby attackers            | `false` |
+```
+Feature              | Server                       | You
+Master Toggle        | CLIENT DECIDE (default: ON)  | ON  (server default)
+Mob XP               | CLIENT DECIDE (default: OFF) | OFF (server default)
+Mob Loot             | OFF                          | ON  (admin override)
+```
 
-#### Client Control Allowances
+`CLIENT DECIDE` means players may choose that setting; the default is what they get until they do.
+**You** is the value that applies to you and where it comes from: `admin override`, `your setting`
+or `server default`.
 
-These commands determine whether players can override server defaults with their client settings.
+#### Global Configuration (operators)
 
-| Command | Description | Default |
-|:--------|:------------|:--------|
-| `/autopickup allow master <true\|false>` | Allow clients to toggle master switch | `false` |
-| `/autopickup allow blocks <true\|false>` | Allow clients to toggle block item pickup | `false` |
-| `/autopickup allow blockxp <true\|false>` | Allow clients to toggle block XP pickup | `false` |
-| `/autopickup allow mobloot <true\|false>` | Allow clients to toggle mob loot pickup | `false` |
-| `/autopickup allow mobxp <true\|false>` | Allow clients to toggle mob XP pickup | `false` |
-| `/autopickup allow splitmobloot <true\|false>` | Allow clients to toggle mob loot splitting | `false` |
-| `/autopickup allow splitmobxp <true\|false>` | Allow clients to toggle mob XP splitting | `false` |
+`/autopickup global <key> <true|false> [silent]` sets one global value. Keys are not case sensitive;
+`silent` suppresses the confirmation message.
 
-#### Per-Player Overrides
+| Key                  | Description                                          | Default |
+|:---------------------|:-----------------------------------------------------|:--------|
+| `master`             | Master toggle: disables the mod entirely if false    | `true`  |
+| `blocks`             | Autopickup items from broken blocks                  | `true`  |
+| `blockXp`            | Autopickup experience from broken blocks             | `true`  |
+| `mobLoot`            | Autopickup loot from killed mobs                     | `false` |
+| `mobXp`              | Autopickup experience from killed mobs               | `false` |
+| `splitMobLoot`       | Share mob loot among nearby attackers                | `false` |
+| `splitMobXp`         | Share mob XP among nearby attackers                  | `false` |
+| `allow_master`       | Let players choose the master toggle themselves      | `true`  |
+| `allow_blocks`       | Let players choose block item pickup                 | `true`  |
+| `allow_blockXp`      | Let players choose block XP pickup                   | `true`  |
+| `allow_mobLoot`      | Let players choose mob loot pickup                   | `true`  |
+| `allow_mobXp`        | Let players choose mob XP pickup                     | `true`  |
+| `allow_splitMobLoot` | Let players choose mob loot splitting                | `true`  |
+| `allow_splitMobXp`   | Let players choose mob XP splitting                  | `true`  |
 
-Force specific settings for individual players (overrides both server defaults and client preferences).
+When an `allow_*` key is `false`, the server value applies to every player who has no override.
 
-| Command | Description |
-|:--------|:------------|
-| `/autopickup override <player> master <true\|false\|default>` | Override player's master toggle |
-| `/autopickup override <player> blocks <true\|false\|default>` | Override player's block pickup |
-| `/autopickup override <player> blockxp <true\|false\|default>` | Override player's block XP |
-| `/autopickup override <player> mobloot <true\|false\|default>` | Override player's mob loot |
-| `/autopickup override <player> mobxp <true\|false\|default>` | Override player's mob XP |
-| `/autopickup override <player> splitmobloot <true\|false\|default>` | Override player's loot splitting |
-| `/autopickup override <player> splitmobxp <true\|false\|default>` | Override player's XP splitting |
-| `/autopickup override <player> clear` | Remove all overrides for a player |
+#### Per-Player Settings
 
-> Use `default` to remove a specific override while keeping others.
+`/autopickup setPlayerConfig <targets> <key|all> <true|false|reset> [silent]`
+
+- **Operators** set an override for any player, which beats both the server value and the player's
+  own preference. `reset` removes it.
+- **Other players** may target only themselves, and only for settings whose `allow_*` key is `true`.
+  This sets their own preference, never an override. It is saved, so it lasts across restarts;
+  this is how players without the mod choose. A player's preference is simply the last value they
+  set, by this command or with the mod's config menu. When the menu's settings replace one set by
+  command, the player is told "Your AutoPickup settings were updated from your client".
+
+Keys are the same as above without the `allow_` ones; `all` applies to every setting at once.
+
+> The mod's client also uses a few internal commands (`ap_config_sync`, `check_perm`, `query_global`,
+> `query_player`) to sync with the server. They are not meant to be typed.
 
 ---
 
@@ -150,6 +163,16 @@ mobLoot = false
 mobXp = false
 splitMobLoot = false
 splitMobXp = false
+```
+
+**Player Preferences:** `config/AutoPickup/preferences/<player-uuid>.json`, one file per player
+(in singleplayer, `config/AutoPickup/worlds/<world>/preferences/`). Holds only the settings that
+player chose, with the mod's config menu or `setPlayerConfig` on themselves:
+
+```json
+{
+   "mobXp": true
+}
 ```
 
 **Player Overrides:** `config/AutoPickup/player_overrides.json`
@@ -193,6 +216,7 @@ AutoPickup hooks into core Minecraft mechanics and works seamlessly with most mo
 | **Panda's Falling Trees**  |    Full    | Tree items are handled by AutoPickup after fall animation                           |
 | **RightClickHarvest**      |    Full    | Right-click crop harvests (including tall sugarcane) picked up automatically        |
 | **LiteMiner**              |    Full    | Whole vein chain collected with XP, at any length                                   |
+| **FTB Ultimine**           |    Full    | Ultimined blocks, merged drops and right-click crop harvests collected with XP      |
 | **Butchery**               |    Full    | Carcasses dropped by player-killed mobs go to the killer as mob loot                 |
 | **General Block Breakers** | Compatible | Any mod or mechanic that breaks blocks and attributes the break to the player       |
 

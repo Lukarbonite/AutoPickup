@@ -2,7 +2,6 @@
   "required": true,
   "package": "com.lukarbonite.autopickup.mixin",
   "compatibilityLevel": "JAVA_21",
-  "plugin": "com.lukarbonite.autopickup.mixin.AutoPickupMixinPlugin",
   "mixins": [
     "BlockMixin",
     "BlockDropExperienceMixin",

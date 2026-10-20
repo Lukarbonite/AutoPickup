@@ -1,27 +1,30 @@
 package com.lukarbonite.autopickup.client;
 
+import com.lukarbonite.autopickup.core.Toggle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
 
 public class ConfigUIUtils {
 
-    public static final String[] NAMES = {
-            "Master Toggle", "Pickup Blocks", "Pickup Block XP",
-            "Pickup Mob Loot", "Pickup Mob XP", "Split Mob Loot", "Split Mob XP"
-    };
+    // Per-toggle labels and command keys, indexed by Toggle.ordinal() like the sync arrays.
+    public static final String[] NAMES = new String[Toggle.COUNT];
+    public static final String[] KEYS = new String[Toggle.COUNT];
 
-    public static final String[] KEYS = {
-            "master", "blocks", "blockXp", "mobLoot", "mobXp", "splitMobLoot", "splitMobXp"
-    };
+    static {
+        for (Toggle t : Toggle.values()) {
+            NAMES[t.ordinal()] = t.uiName;
+            KEYS[t.ordinal()] = t.key;
+        }
+    }
 
     // --- State Snapshots ---
-    public static final boolean[] sValsSnap = new boolean[7];
-    public static final boolean[] sAllowsSnap = new boolean[7];
-    public static final Tristate[] pValsSnap = new Tristate[7];
+    public static final boolean[] sValsSnap = new boolean[Toggle.COUNT];
+    public static final boolean[] sAllowsSnap = new boolean[Toggle.COUNT];
+    public static final Tristate[] pValsSnap = new Tristate[Toggle.COUNT];
 
     public static void updateSnapshots() {
-        for (int i = 0; i < 7; i++) {
+        for (int i = 0; i < Toggle.COUNT; i++) {
             sValsSnap[i] = ClientSyncHandler.sVals[i];
             sAllowsSnap[i] = ClientSyncHandler.sAllows[i];
             pValsSnap[i] = Tristate.fromEncoded(ClientSyncHandler.pValsEncoded[i]);
@@ -29,7 +32,7 @@ public class ConfigUIUtils {
     }
 
     public static void requestGlobalConfig() {
-        if (Minecraft.getInstance().player != null) {
+        if (Minecraft.getInstance().player != null && ClientNetworkManager.serverHasMod()) {
             Minecraft.getInstance().player.connection.sendCommand("autopickup query_global");
         }
     }
@@ -37,7 +40,7 @@ public class ConfigUIUtils {
     // --- Shared Network/Admin Logic ---
     public static void applyAdminChanges() {
         if (!ClientSyncHandler.serverDataReceived) return;
-        for (int i = 0; i < 7; i++) {
+        for (int i = 0; i < Toggle.COUNT; i++) {
             if (ClientSyncHandler.sVals[i] != sValsSnap[i]) {
                 sendGlobal(KEYS[i], ClientSyncHandler.sVals[i]);
             }

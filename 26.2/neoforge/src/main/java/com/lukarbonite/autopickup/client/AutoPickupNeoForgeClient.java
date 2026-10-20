@@ -1,11 +1,8 @@
 package com.lukarbonite.autopickup.client;
 
-import com.lukarbonite.autopickup.AutoPickupCommand;
 import com.lukarbonite.autopickup.AutoPickupCommon;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -25,8 +22,6 @@ import org.lwjgl.glfw.GLFW;
  */
 @EventBusSubscriber(modid = AutoPickupCommon.MOD_ID, value = Dist.CLIENT)
 public final class AutoPickupNeoForgeClient {
-
-    private static boolean pendingSync = false;
 
     private static final KeyMapping.Category AUTOPICKUP_CATEGORY =
             KeyMapping.Category.register(
@@ -48,69 +43,22 @@ public final class AutoPickupNeoForgeClient {
     // when connecting to a dedicated server.
     @SubscribeEvent
     public static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
-        ClientConfigManager.updateConnection();
-        pendingSync = true;
+        ClientSession.onJoin();
     }
 
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-        ClientConfigManager.updateConnection(); // Reverts to default
-        // Reset state on disconnect
-        pendingSync = false;
+        ClientSession.onDisconnect();
     }
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
-        Minecraft client = Minecraft.getInstance();
-        if (pendingSync && client.player != null) {
-            pendingSync = false;
-            sendConfig(client);
-            client.player.connection.sendCommand("autopickup check_perm");
-            client.player.connection.sendCommand("autopickup query_global");
-        }
-
-        while (KEY_TOGGLE_AUTOPICKUP_MASTER.consumeClick()) {
-            if (client.player != null) {
-                if (ClientConfigManager.allowMaster) {
-                    ClientConfigManager.getProfile().master = !ClientConfigManager.getProfile().master;
-                    ClientConfigManager.save();
-                    sendConfig(client);
-                    client.player.sendSystemMessage(
-                            Component.literal("AutoPickup Master Toggled: " + ClientConfigManager.isMaster())
-                                    .withStyle(ChatFormatting.YELLOW)
-                    );
-                } else {
-                    client.player.sendSystemMessage(
-                            Component.literal("The server does not allow changing the AutoPickup Master preference.")
-                                    .withStyle(ChatFormatting.RED)
-                    );
-                }
-            }
-        }
+        ClientSession.onClientTick(Minecraft.getInstance());
     }
 
     @SubscribeEvent
     public static void onChatReceived(ClientChatReceivedEvent event) {
-        String text = event.getMessage().getString();
-        if (text.startsWith("[AP_DATA] ") || text.startsWith("[AP_PERM] ") ||
-                text.startsWith("[AP_GLOBAL] ") || text.startsWith("[AP_OPEN_GUI]")) {
-            ClientSyncHandler.handleDataResponse(text);
-            event.setCanceled(true);
-        }
-    }
-
-    /** Builds the config bit-mask from {@link ClientConfigManager} and sends it to the server. */
-    private static void sendConfig(Minecraft client) {
-        if (client.player == null) return;
-        int mask = 0;
-        if (ClientConfigManager.isMaster())       mask |= AutoPickupCommand.FLAG_MASTER;
-        if (ClientConfigManager.isBlocks())       mask |= AutoPickupCommand.FLAG_BLOCKS;
-        if (ClientConfigManager.isBlockXp())      mask |= AutoPickupCommand.FLAG_BLOCK_XP;
-        if (ClientConfigManager.isMobLoot())      mask |= AutoPickupCommand.FLAG_MOB_LOOT;
-        if (ClientConfigManager.isMobXp())        mask |= AutoPickupCommand.FLAG_MOB_XP;
-        if (ClientConfigManager.isSplitMobLoot()) mask |= AutoPickupCommand.FLAG_SPLIT_LOOT;
-        if (ClientConfigManager.isSplitMobXp())   mask |= AutoPickupCommand.FLAG_SPLIT_XP;
-        client.player.connection.sendCommand("ap_config_sync " + mask);
+        if (ClientSession.onChat(event.getMessage().getString())) event.setCanceled(true);
     }
 
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {

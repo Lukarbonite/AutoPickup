@@ -1,0 +1,15 @@
+// Build logic shared by the per-version mod builds. Only plain Gradle API here: each version applies
+// its own loader plugin (Loom, Architectury Loom, ModDevGradle) at its own version, which could not
+// share one buildSrc classpath.
+plugins {
+    id 'groovy-gradle-plugin'
+}
+
+gradlePlugin {
+    plugins {
+        autopickupMod {
+            id = 'autopickup.mod'
+            implementationClass = 'AutoPickupModPlugin'
+        }
+    }
+}

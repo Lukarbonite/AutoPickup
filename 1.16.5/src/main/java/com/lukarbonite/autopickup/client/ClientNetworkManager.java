@@ -1,7 +1,8 @@
 package com.lukarbonite.autopickup.client;
 
-import com.lukarbonite.autopickup.AutoPickupCommand;
+import com.lukarbonite.autopickup.core.Toggle;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 
 public final class ClientNetworkManager {
 
@@ -13,16 +14,12 @@ public final class ClientNetworkManager {
      */
     public static void sendConfig() {
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null) return;
+        if (client.player == null || !serverHasMod()) return;
 
         int mask = 0;
-        if (ClientConfigManager.isMaster()) mask |= AutoPickupCommand.FLAG_MASTER;
-        if (ClientConfigManager.isBlocks()) mask |= AutoPickupCommand.FLAG_BLOCKS;
-        if (ClientConfigManager.isBlockXp()) mask |= AutoPickupCommand.FLAG_BLOCK_XP;
-        if (ClientConfigManager.isMobLoot()) mask |= AutoPickupCommand.FLAG_MOB_LOOT;
-        if (ClientConfigManager.isMobXp()) mask |= AutoPickupCommand.FLAG_MOB_XP;
-        if (ClientConfigManager.isSplitMobLoot()) mask |= AutoPickupCommand.FLAG_SPLIT_LOOT;
-        if (ClientConfigManager.isSplitMobXp()) mask |= AutoPickupCommand.FLAG_SPLIT_XP;
+        for (Toggle t : Toggle.values()) {
+            if (ClientConfigManager.isEnabled(t)) mask |= t.bit();
+        }
 
         sendCommand("ap_config_sync " + mask);
     }
@@ -37,5 +34,20 @@ public final class ClientNetworkManager {
         if (client.player != null) {
             client.player.chat("/" + command);
         }
+    }
+
+    /** True once the server has sent its command tree, which happens just after joining. */
+    public static boolean commandTreeReceived() {
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        return connection != null && !connection.getCommands().getRoot().getChildren().isEmpty();
+    }
+
+    /**
+     * True if the server has AutoPickup, read from its command tree. Without the mod every command
+     * sent here would only print "Unknown command" in the player's chat.
+     */
+    public static boolean serverHasMod() {
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        return connection != null && connection.getCommands().getRoot().getChild("ap_config_sync") != null;
     }
 }

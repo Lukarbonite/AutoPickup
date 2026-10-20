@@ -12,9 +12,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Extends the tight per-player drop context to blocks broken by mods that bypass
- * Block.dropStacks with a PlayerEntity (e.g., liteminer). We link such breaks
- * to the nearest active mining session within a small radius and open a scoped drop context
- * only for the duration of the break call.
+ * Block.dropStacks with a PlayerEntity (e.g., liteminer). Such a break is credited to the player
+ * whose own break is running when it happens (on-stack), or to the owner of a same-type block
+ * directly below it for a collapsing column, and gets a scoped drop context only for the
+ * duration of the break call.
  */
 @Mixin(Level.class)
 public abstract class LevelBreakBlockMixin {
@@ -33,7 +34,10 @@ public abstract class LevelBreakBlockMixin {
         com.lukarbonite.autopickup.AutoPickupSessions.openLinkedDropContextStrict(pos, block, supportBelowGone);
     }
 
-    @Inject(method = "destroyBlock", at = @At("TAIL"))
+    // RETURN with the HEAD condition: destroyBlock returns early for air, which TAIL misses, and every
+    // HEAD push above must be popped exactly once. The arguments never change, so the condition is
+    // the same at both ends.
+    @Inject(method = "destroyBlock", at = @At("RETURN"))
     private void autopickup_closeLinkedContext(BlockPos pos, boolean drop, Entity breaker, int maxUpdateDepth, CallbackInfoReturnable<Boolean> cir) {
         if (!drop || breaker instanceof Player) return;
         // Close the context opened at HEAD (if any). This balances nested calls via a thread-local stack.

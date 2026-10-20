@@ -35,13 +35,16 @@ public class FallingTreeFallingBlockMixin {
         TICK_CONTEXT_PLAYER.set(player);
     }
 
-    @Inject(method = "tick", at = @At("TAIL"))
+    // RETURN, not TAIL: tick returns early (an air block state discards the entity), which TAIL
+    // misses, leaving the drop context open.
+    @Inject(method = "tick", at = @At("RETURN"))
     private void onTickTail(CallbackInfo ci) {
-        FallingBlockEntity self = (FallingBlockEntity) (Object) this;
-        if (self.level().isClientSide()) return;
+        // Always cleared first, so a value can never carry over into another entity's tick. Only the
+        // server thread sets it (onTickHead returns early on the client), so the client gets null here.
         Player player = TICK_CONTEXT_PLAYER.get();
         TICK_CONTEXT_PLAYER.remove();
         if (player == null) return;
+        FallingBlockEntity self = (FallingBlockEntity) (Object) this;
         AutoPickupSessions.endDropContext(player);
         if (!self.isAlive()) {
             AutoPickupSessions.getAndRemoveFallingBlockOwner(self.getId());

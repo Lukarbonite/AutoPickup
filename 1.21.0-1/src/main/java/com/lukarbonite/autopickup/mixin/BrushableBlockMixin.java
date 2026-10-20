@@ -23,7 +23,9 @@ public class BrushableBlockMixin {
         AutoPickupSessions.beginDropContext(player, self.getBlockPos());
     }
 
-    @Inject(method = "dropContent", at = @At("TAIL"))
+    // RETURN, not TAIL: in 1.21.1 dropContent returns early when the level or server is null, which
+    // TAIL misses while HEAD has already opened the context.
+    @Inject(method = "dropContent", at = @At("RETURN"))
     private void autopickup_closeBrushContext(Player player, CallbackInfo ci) {
         AutoPickupSessions.endDropContext(player);
     }

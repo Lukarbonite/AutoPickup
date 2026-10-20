@@ -1,14 +1,14 @@
 // MC 1.20.1 — Fabric, Mojang mappings, Java 17 bytecode (compiled with Java 21 toolchain)
 plugins {
     id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
-    id 'maven-publish'
+    id 'autopickup.mod'
 }
 
 version = "${mod_version}+${minecraft_version}"
 
-base {
-    archivesName = "${archives_base_name}-fabric"
-}
+autopickup.mod(loader: 'fabric', toolchain: 21, release: 17,
+        java: [':common', 'core', '..'],
+        resources: ['..'])
 
 repositories {
     mavenLocal()
@@ -21,33 +21,6 @@ loom {
     mixin {
         defaultRefmapName = "autopickup.refmap.json"
     }
-}
-
-sourceSets {
-    main {
-        java {
-            srcDirs += [
-                project(':common').file('src/main/java'),
-                rootProject.file('core/src/main/java'),
-                file('../src/main/java')
-            ]
-        }
-        resources {
-            srcDirs += [
-                file('../src/main/resources')
-            ]
-        }
-    }
-}
-
-java {
-    toolchain { languageVersion = JavaLanguageVersion.of(21) }
-    withSourcesJar()
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
-    options.release  = 17
 }
 
 dependencies {
@@ -66,7 +39,7 @@ dependencies {
 
     modCompileOnly(files("${rootProject.projectDir}/libs/1.20.1/Veinminer-2.0.7.jar"))
     modCompileOnly(files("${rootProject.projectDir}/libs/1.20.1/treeharvester-1.20.1-9.1.jar"))
-    modCompileOnly(files("${rootProject.projectDir}/libs/1.20.1/treeharvester-1.20.1-9.5.jar"))
+    modCompileOnly(files("${rootProject.projectDir}/libs/1.20.1/treeharvester-1.20.1-10.3.jar"))
     modCompileOnly(files("${rootProject.projectDir}/libs/1.20.1/FallingTree-1.20.1-4.3.4.jar"))
     modCompileOnly(files("${rootProject.projectDir}/libs/1.20.1/fallingtrees-fabric-1.20.1-0.14.0.jar"))
     modCompileOnly(files("${rootProject.projectDir}/libs/1.20.1/pandalib-fabric-1.20.1-0.6.1.jar"))
@@ -81,17 +54,3 @@ processResources {
     }
 }
 
-jar {
-    from(rootProject.file("LICENSE")) {
-        rename { "${it}_${project.base.archivesName.get()}" }
-    }
-}
-
-publishing {
-    publications {
-        create("mavenJava", MavenPublication) {
-            artifactId = "${archives_base_name}-fabric"
-            from components.java
-        }
-    }
-}

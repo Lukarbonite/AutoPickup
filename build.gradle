@@ -17,3 +17,103 @@ subprojects {
         maven { name = 'NeoForge'; url = 'https://maven.neoforged.net/releases' }
     }
 }
+
+// Downloads the optional mods listed in gradle/compat-libs.json into libs/ (gitignored), which the
+// version builds compile against. Files already present with the right SHA-1 are left alone; any
+// download that does not match its SHA-1 fails the task. CI runs it before building.
+tasks.register('fetchLibs') {
+    group = 'build setup'
+    description = 'Downloads the optional-mod jars the version builds compile against into libs/.'
+    def manifestFile = rootProject.file('gradle/compat-libs.json')
+    inputs.file(manifestFile)
+    doLast {
+        def manifest = new groovy.json.JsonSlurper().parse(manifestFile)
+        def sha1 = { byte[] bytes -> java.security.MessageDigest.getInstance('SHA-1').digest(bytes).encodeHex().toString() }
+        def present = { e -> def f = rootProject.file(e.path); f.isFile() && sha1(f.bytes) == e.sha1 }
+        def install = { e, byte[] bytes ->
+            def actual = sha1(bytes)
+            if (actual != e.sha1) throw new GradleException("${e.path}: expected SHA-1 ${e.sha1}, got ${actual}")
+            def f = rootProject.file(e.path)
+            f.parentFile.mkdirs()
+            def part = new File(f.parentFile, f.name + '.part')
+            part.bytes = bytes
+            java.nio.file.Files.move(part.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        }
+
+        int fetched = 0
+        // Plain downloads first, then the jars taken out of them
+        (manifest.libs.findAll { it.url } + manifest.libs.findAll { it.from }).each { e ->
+            if (present(e)) return
+            byte[] bytes
+            if (e.url) {
+                logger.lifecycle("Downloading ${e.path}")
+                def conn = URI.create(e.url).toURL().openConnection()
+                // Modrinth asks API and CDN clients to identify themselves
+                conn.setRequestProperty('User-Agent', 'lukarbonite/AutoPickup build (fetchLibs)')
+                conn.connectTimeout = 30000
+                conn.readTimeout = 120000
+                bytes = conn.inputStream.withCloseable { it.bytes }
+            } else {
+                logger.lifecycle("Extracting ${e.path} from ${e.from}")
+                new java.util.zip.ZipFile(rootProject.file(e.from)).withCloseable { zip ->
+                    def entry = zip.getEntry(e.entry)
+                    if (entry == null) throw new GradleException("${e.from} has no ${e.entry}")
+                    bytes = zip.getInputStream(entry).withCloseable { it.bytes }
+                }
+            }
+            install(e, bytes)
+            fetched++
+        }
+        logger.lifecycle("fetchLibs: ${fetched} fetched, ${manifest.libs.size() - fetched} already present")
+    }
+}
+
+// Lists source files that are identical (line endings ignored) across Minecraft version folders, as
+// candidates for a shared source layer, plus how many shared paths each pair of versions has in
+// common. Read-only: ./gradlew driftCheck
+tasks.register('driftCheck') {
+    group = 'verification'
+    description = 'Lists source files identical across Minecraft version folders.'
+    doLast {
+        def skip = ['build', 'run', '.gradle', 'out', 'bin'] as Set
+        def versions = rootProject.projectDir.listFiles()
+                .findAll { it.isDirectory() && it.name ==~ /\d+\.\d+.*/ }
+                .sort { it.name }
+        // relative path -> (version -> content hash)
+        def byPath = new TreeMap<String, Map<String, String>>()
+        versions.each { v ->
+            v.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+                def rel = v.toPath().relativize(f.toPath()).toString().replace(File.separator, '/')
+                if (rel.split('/').any { skip.contains(it) }) return
+                if (!(rel ==~ /.*\.(java|json|gradle|toml|properties)/)) return
+                def text = f.getText('UTF-8').replace('\r\n', '\n')
+                def hash = java.security.MessageDigest.getInstance('SHA-1').digest(text.getBytes('UTF-8')).encodeHex().toString()
+                byPath.computeIfAbsent(rel) { new TreeMap<String, String>() }.put(v.name, hash)
+            }
+        }
+
+        // Group identical copies by the exact set of versions they are identical across.
+        def groups = new TreeMap<String, List<String>>()
+        byPath.each { rel, hashes ->
+            hashes.groupBy { it.value }.each { hash, entries ->
+                if (entries.size() > 1) groups.computeIfAbsent(entries.keySet().join(', ')) { [] } << rel
+            }
+        }
+        groups.each { set, files ->
+            println "Identical in [${set}] (${files.size()} files):"
+            files.each { println "  ${it}" }
+        }
+
+        println ''
+        println 'Pairs: identical / paths present in both'
+        versions.eachWithIndex { a, i ->
+            versions.drop(i + 1).each { b ->
+                def both = byPath.findAll { rel, h -> h.containsKey(a.name) && h.containsKey(b.name) }
+                if (both) {
+                    def same = both.count { rel, h -> h[a.name] == h[b.name] }
+                    println "  ${a.name} vs ${b.name}: ${same} / ${both.size()}"
+                }
+            }
+        }
+    }
+}

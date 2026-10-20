@@ -1,5 +1,6 @@
 package com.lukarbonite.autopickup.mixin.client;
 
+import com.lukarbonite.autopickup.client.ClientSession;
 import com.lukarbonite.autopickup.client.ClientSyncHandler;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.network.chat.ChatType;
@@ -23,10 +24,6 @@ public class ChatInterceptMixin {
 
     @Inject(method = "handleChat", at = @At("HEAD"), cancellable = true)
     private void autopickup_interceptSyncReplies(ChatType type, Component message, UUID sender, CallbackInfo ci) {
-        String text = message.getString();
-        if (ClientSyncHandler.isSyncMessage(text)) {
-            ClientSyncHandler.handleDataResponse(text);
-            ci.cancel();
-        }
+        if (ClientSession.onChat(message.getString())) ci.cancel();
     }
 }

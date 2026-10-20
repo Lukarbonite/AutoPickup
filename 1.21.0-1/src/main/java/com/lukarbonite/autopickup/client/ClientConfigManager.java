@@ -1,6 +1,11 @@
 package com.lukarbonite.autopickup.client;
 
+import java.util.Map;
+import java.util.EnumMap;
+import com.lukarbonite.autopickup.core.Toggle;
 import com.lukarbonite.autopickup.AutoPickupCommon;
+import com.lukarbonite.autopickup.ConfigFiles;
+import com.lukarbonite.autopickup.core.Defaults;
 import net.minecraft.client.Minecraft;
 
 import java.io.IOException;
@@ -16,26 +21,23 @@ public class ClientConfigManager {
     private static final ClientProfile activeProfile = new ClientProfile();
     private static Path currentFilePath = DEFAULT_CONFIG;
 
-    public static boolean allowMaster = true;
-    public static boolean allowBlocks = true;
-    public static boolean allowBlockXp = true;
-    public static boolean allowMobLoot = true;
-    public static boolean allowMobXp = true;
-    public static boolean allowSplitMobLoot = true;
-    public static boolean allowSplitMobXp = true;
+    // What the server lets this player choose, from its [AP_GLOBAL] reply. Everything until then.
+    private static final Map<Toggle, Boolean> allowed = new EnumMap<>(Toggle.class);
+    static { resetAllowed(); }
 
     public static class ClientProfile {
-        public boolean master = true;
-        public boolean blocks = true;
-        public boolean blockXp = true;
-        public boolean mobLoot = false;
-        public boolean mobXp = false;
-        public boolean splitMobLoot = false;
-        public boolean splitMobXp = false;
+        private final Map<Toggle, Boolean> values = new EnumMap<>(Toggle.class);
+
+        public ClientProfile() {
+            for (Toggle t : Toggle.values()) values.put(t, t.defaultValue);
+        }
+
+        public boolean get(Toggle t) { return values.get(t); }
+        public void set(Toggle t, boolean value) { values.put(t, value); }
     }
 
     static {
-        try { Files.createDirectories(PRESETS_DIR); } catch (IOException e) { e.printStackTrace(); }
+        try { Files.createDirectories(PRESETS_DIR); } catch (IOException e) { AutoPickupCommon.LOGGER.error("Failed to create client presets dir", e); }
         load(DEFAULT_CONFIG);
     }
 
@@ -51,7 +53,7 @@ public class ClientConfigManager {
             load(currentFilePath);
             return;
         }
-        id = id.replaceAll("[^a-zA-Z0-9_\\-.]", "_");
+        id = ConfigFiles.sanitize(id);
         currentFilePath = PRESETS_DIR.resolve(id + ".toml");
         load(currentFilePath);
     }
@@ -75,15 +77,8 @@ public class ClientConfigManager {
                 if (parts.length != 2) continue;
                 String key = parts[0].trim();
                 String val = parts[1].trim();
-                switch (key) {
-                    case "master" -> activeProfile.master = Boolean.parseBoolean(val);
-                    case "blocks" -> activeProfile.blocks = Boolean.parseBoolean(val);
-                    case "blockXp" -> activeProfile.blockXp = Boolean.parseBoolean(val);
-                    case "mobLoot" -> activeProfile.mobLoot = Boolean.parseBoolean(val);
-                    case "mobXp" -> activeProfile.mobXp = Boolean.parseBoolean(val);
-                    case "splitMobLoot" -> activeProfile.splitMobLoot = Boolean.parseBoolean(val);
-                    case "splitMobXp" -> activeProfile.splitMobXp = Boolean.parseBoolean(val);
-                }
+                Toggle t = Toggle.byKey(key);
+                if (t != null) activeProfile.set(t, Boolean.parseBoolean(val));
             }
         } catch (IOException e) {
             AutoPickupCommon.LOGGER.error("Failed to load client config", e);
@@ -93,23 +88,19 @@ public class ClientConfigManager {
     public static void save() {
         List<String> lines = new ArrayList<>();
         lines.add("# AutoPickup Client Configuration");
-        lines.add("master = " + activeProfile.master);
-        lines.add("blocks = " + activeProfile.blocks);
-        lines.add("blockXp = " + activeProfile.blockXp);
-        lines.add("mobLoot = " + activeProfile.mobLoot);
-        lines.add("mobXp = " + activeProfile.mobXp);
-        lines.add("splitMobLoot = " + activeProfile.splitMobLoot);
-        lines.add("splitMobXp = " + activeProfile.splitMobXp);
-        try { Files.write(currentFilePath, lines); } catch (IOException e) { e.printStackTrace(); }
+        for (Toggle t : Toggle.values()) lines.add(t.key + " = " + activeProfile.get(t));
+        try { Files.write(currentFilePath, lines); } catch (IOException e) { AutoPickupCommon.LOGGER.error("Failed to save client config", e); }
     }
 
     public static ClientProfile getProfile() { return activeProfile; }
 
-    public static boolean isMaster() { return activeProfile.master; }
-    public static boolean isBlocks() { return activeProfile.blocks; }
-    public static boolean isBlockXp() { return activeProfile.blockXp; }
-    public static boolean isMobLoot() { return activeProfile.mobLoot; }
-    public static boolean isMobXp() { return activeProfile.mobXp; }
-    public static boolean isSplitMobLoot() { return activeProfile.splitMobLoot; }
-    public static boolean isSplitMobXp() { return activeProfile.splitMobXp; }
+    public static boolean isEnabled(Toggle t) { return activeProfile.get(t); }
+
+    public static boolean isAllowed(Toggle t) { return allowed.get(t); }
+    public static void setAllowed(Toggle t, boolean value) { allowed.put(t, value); }
+
+    /** Back to allowing everything, as before any server has said otherwise. */
+    public static void resetAllowed() {
+        for (Toggle t : Toggle.values()) allowed.put(t, Defaults.ALLOW);
+    }
 }

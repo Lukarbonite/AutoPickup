@@ -1,6 +1,7 @@
 package com.lukarbonite.autopickup.mixin;
 
 import com.lukarbonite.autopickup.AutoPickupSessions;
+import com.lukarbonite.autopickup.core.ScopeStack;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Mob;
@@ -22,20 +23,26 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Mob.class)
 public abstract class ShearMixin {
 
+    // What each HEAD opened (null for nothing), popped by the matching RETURN.
+    private static final ScopeStack<Player> OPENED = new ScopeStack<>();
+
     @Inject(method = "interact", at = @At("HEAD"))
     private void autopickup_openShearContext(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
         Mob self = (Mob) (Object) this;
-        if (VersionHelper.INSTANCE.getLevel(self).isClientSide()) return;
-        if (player.getItemInHand(hand).getItem() != Items.SHEARS) return;
+        if (VersionHelper.INSTANCE.getLevel(self).isClientSide() || player.getItemInHand(hand).getItem() != Items.SHEARS) {
+            OPENED.push(null);
+            return;
+        }
         AutoPickupSessions.begin(player);
         AutoPickupSessions.beginDropContext(player, self.blockPosition());
+        OPENED.push(player);
     }
 
     @Inject(method = "interact", at = @At("RETURN"))
     private void autopickup_closeShearContext(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
-        Mob self = (Mob) (Object) this;
-        if (VersionHelper.INSTANCE.getLevel(self).isClientSide()) return;
-        if (player.getItemInHand(hand).getItem() != Items.SHEARS) return;
-        AutoPickupSessions.endDropContext(player);
+        // Close what HEAD opened rather than re-checking the hand: shears that break on this use are
+        // gone by RETURN, which used to skip the close and leave the context open.
+        Player opened = OPENED.pop();
+        if (opened != null) AutoPickupSessions.endDropContext(opened);
     }
 }

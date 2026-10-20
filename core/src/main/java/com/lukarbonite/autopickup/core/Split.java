@@ -62,13 +62,19 @@ public final class Split {
         return participants;
     }
 
-    /** Divides {@code total} into {@code count} shares; the remainder goes to index 0 (the killer). */
+    /**
+     * Divides {@code total} into {@code count} shares; the remainder goes to index 0 (the killer).
+     * {@code count} must be at least 1, since the killer is always a participant.
+     *
+     * @throws IllegalArgumentException if {@code count} is less than 1
+     */
     public static int[] shares(int total, int count) {
+        if (count <= 0) throw new IllegalArgumentException("count must be >= 1 (the killer is always a participant), was " + count);
         int[] shares = new int[count];
         int perPerson = total / count;
         int remainder = total % count;
         for (int i = 0; i < count; i++) shares[i] = perPerson;
-        if (count > 0) shares[0] += remainder;
+        shares[0] += remainder;
         return shares;
     }
 }

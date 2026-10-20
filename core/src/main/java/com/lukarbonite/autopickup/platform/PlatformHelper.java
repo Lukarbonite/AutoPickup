@@ -25,15 +25,25 @@ public interface PlatformHelper {
 
     // --- Singleton accessor (lazy-loaded via ServiceLoader) ---
 
-    PlatformHelper[] INSTANCE = {null};
+    /**
+     * The platform implementation. Resolved when this interface is first initialized (the first
+     * {@link #get()} call), which the JVM does once and thread-safely. Same idiom as VersionHelper.
+     */
+    PlatformHelper INSTANCE = Discovery.load();
+
+    /** Returns the platform implementation. */
+    static PlatformHelper get() {
+        return INSTANCE;
+    }
 
     /**
-     * Returns the platform implementation.
-     * On the first call the implementation is discovered via {@link ServiceLoader};
-     * subsequent calls return the cached instance.
+     * Not API: finds the implementation for {@link #INSTANCE}. Not named Loader like VersionHelper's,
+     * because implementations inherit this name and 1.12.2's would lose FML's {@code Loader}.
      */
-    static PlatformHelper get() {
-        if (INSTANCE[0] == null) {
+    final class Discovery {
+        private Discovery() {}
+
+        static PlatformHelper load() {
             java.util.Iterator<PlatformHelper> it = ServiceLoader.load(PlatformHelper.class).iterator();
             if (!it.hasNext()) {
                 throw new IllegalStateException(
@@ -41,8 +51,7 @@ public interface PlatformHelper {
                         "Ensure the platform JAR provides META-INF/services/" +
                         "com.lukarbonite.autopickup.platform.PlatformHelper");
             }
-            INSTANCE[0] = it.next();
+            return it.next();
         }
-        return INSTANCE[0];
     }
 }

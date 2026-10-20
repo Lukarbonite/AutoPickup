@@ -1,14 +1,14 @@
 // MC 1.21.9-11 — Fabric, Mojang mappings, Java 21
 plugins {
     id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
-    id 'maven-publish'
+    id 'autopickup.mod'
 }
 
 version = "${mod_version}+${mc_version_range}"
 
-base {
-    archivesName = "${archives_base_name}-fabric"
-}
+autopickup.mod(loader: 'fabric', toolchain: 21, release: 21,
+        java: [':common', 'core', '..', ':fabric'],
+        resources: [':common', '..', ':fabric'])
 
 repositories {
     mavenLocal()
@@ -20,36 +20,6 @@ loom {
     mixin {
         defaultRefmapName = "autopickup.refmap.json"
     }
-}
-
-sourceSets {
-    main {
-        java {
-            srcDirs += [
-                project(':common').file('src/main/java'),
-                rootProject.file('core/src/main/java'),
-                file('../src/main/java'),
-                project(':fabric').file('src/main/java')
-            ]
-        }
-        resources {
-            srcDirs += [
-                project(':common').file('src/main/resources'),
-                file('../src/main/resources'),
-                project(':fabric').file('src/main/resources')
-            ]
-        }
-    }
-}
-
-java {
-    toolchain { languageVersion = JavaLanguageVersion.of(21) }
-    withSourcesJar()
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
-    options.release  = 21
 }
 
 dependencies {
@@ -78,17 +48,3 @@ processResources {
     }
 }
 
-jar {
-    from(rootProject.file("LICENSE")) {
-        rename { "${it}_${project.base.archivesName.get()}" }
-    }
-}
-
-publishing {
-    publications {
-        create("mavenJava", MavenPublication) {
-            artifactId = "${archives_base_name}-fabric"
-            from components.java
-        }
-    }
-}

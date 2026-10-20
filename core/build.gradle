@@ -27,4 +27,17 @@ tasks.withType(JavaCompile).configureEach {
 dependencies {
     compileOnly 'com.google.code.gson:gson:2.8.0'
     compileOnly 'org.apache.logging.log4j:log4j-api:2.8.1'
+
+    // Plain JUnit: core has no Minecraft on its classpath, so it is the one place logic can be
+    // unit tested. JUnit 5 runs on Java 8, so tests compile at the same release as main.
+    testImplementation platform('org.junit:junit-bom:5.10.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // The config classes need these at test time; compileOnly keeps them out of main.
+    testImplementation 'com.google.code.gson:gson:2.8.0'
+    testImplementation 'org.apache.logging.log4j:log4j-api:2.8.1'
+}
+
+test {
+    useJUnitPlatform()
 }

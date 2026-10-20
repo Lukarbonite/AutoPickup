@@ -1,5 +1,6 @@
 package com.lukarbonite.autopickup.client;
 
+import com.lukarbonite.autopickup.core.Toggle;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -15,9 +16,9 @@ import java.util.function.Consumer;
 
 public class AutoPickupConfigScreen extends Screen {
 
-    private final boolean[] ui_sVals = new boolean[7];
-    private final boolean[] ui_sAllows = new boolean[7];
-    private final int[] ui_pVals = new int[7];
+    private final boolean[] ui_sVals = new boolean[Toggle.COUNT];
+    private final boolean[] ui_sAllows = new boolean[Toggle.COUNT];
+    private final int[] ui_pVals = new int[Toggle.COUNT];
 
     private final Screen parent;
     private int currentTab = 0; // 0 = Client, 1 = Server, 2 = Player
@@ -41,7 +42,7 @@ public class AutoPickupConfigScreen extends Screen {
         super.init();
         listeningForKey = false;
 
-        for (int i = 0; i < 7; i++) {
+        for (int i = 0; i < Toggle.COUNT; i++) {
             ui_sVals[i] = ClientSyncHandler.sVals[i];
             ui_sAllows[i] = ClientSyncHandler.sAllows[i];
             ui_pVals[i] = ClientSyncHandler.pValsEncoded[i];
@@ -71,16 +72,14 @@ public class AutoPickupConfigScreen extends Screen {
             }).bounds(leftX, startY, 310, 20).build());
 
             int toggleStartY = startY + 28;
-            addClientToggle(leftX, toggleStartY, "Master Toggle", profile.master, v -> profile.master = v, ClientConfigManager.allowMaster);
-            addClientToggle(rightX, toggleStartY, "Pickup Blocks", profile.blocks, v -> profile.blocks = v, ClientConfigManager.allowBlocks);
-            addClientToggle(leftX, toggleStartY + 24, "Pickup Block XP", profile.blockXp, v -> profile.blockXp = v, ClientConfigManager.allowBlockXp);
-            addClientToggle(rightX, toggleStartY + 24, "Pickup Mob Loot", profile.mobLoot, v -> profile.mobLoot = v, ClientConfigManager.allowMobLoot);
-            addClientToggle(leftX, toggleStartY + 48, "Pickup Mob XP", profile.mobXp, v -> profile.mobXp = v, ClientConfigManager.allowMobXp);
-            addClientToggle(rightX, toggleStartY + 48, "Split Mob Loot", profile.splitMobLoot, v -> profile.splitMobLoot = v, ClientConfigManager.allowSplitMobLoot);
-            addClientToggle(leftX, toggleStartY + 72, "Split Mob XP", profile.splitMobXp, v -> profile.splitMobXp = v, ClientConfigManager.allowSplitMobXp);
+            for (Toggle t : Toggle.values()) {
+                int x = (t.ordinal() % 2 == 0) ? leftX : rightX;
+                int y = toggleStartY + (t.ordinal() / 2) * 24;
+                addClientToggle(x, y, t.uiName, profile.get(t), v -> profile.set(t, v), ClientConfigManager.isAllowed(t));
+            }
 
         } else if (currentTab == 1 && ClientSyncHandler.isAdmin) {
-            for (int i = 0; i < 7; i++) {
+            for (int i = 0; i < Toggle.COUNT; i++) {
                 int x = (i % 2 == 0) ? leftX : rightX;
                 int y = startY + (i / 2) * 24;
                 final int idx = i;
@@ -112,7 +111,7 @@ public class AutoPickupConfigScreen extends Screen {
             }).bounds(rightX, startY, 150, 20).build());
 
             int playerStartY = startY + 30;
-            for (int i = 0; i < 7; i++) {
+            for (int i = 0; i < Toggle.COUNT; i++) {
                 int x = (i % 2 == 0) ? leftX : rightX;
                 int y = playerStartY + (i / 2) * 24;
                 final int idx = i;
@@ -179,7 +178,7 @@ public class AutoPickupConfigScreen extends Screen {
         super.tick();
         boolean needsRefresh = false;
 
-        for (int i = 0; i < 7; i++) {
+        for (int i = 0; i < Toggle.COUNT; i++) {
             if (ui_sVals[i] != ClientSyncHandler.sVals[i] ||
                     ui_sAllows[i] != ClientSyncHandler.sAllows[i] ||
                     ui_pVals[i] != ClientSyncHandler.pValsEncoded[i]) {

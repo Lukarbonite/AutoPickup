@@ -11,6 +11,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Mojang-mapped entry points for the pickup logic (1.16.5 and up). Setting resolution and the
@@ -18,11 +19,28 @@ import java.util.List;
  */
 public final class AutoPickupApi {
 
-    private static final ThreadLocal<Player> blockBreaker = new ThreadLocal<>();
+    // The player the innermost compat scope (TreeHarvester, FallingTree, VeinMiner) is breaking for.
+    // A stack, so a nested scope (FallingTree's BlockBreakListenerMixin around TreeBreakingHandlerMixin)
+    // gives the outer player back when it ends instead of wiping it. A list rather than an ArrayDeque,
+    // which rejects null, so every set stays matched by a clear even if a caller passes null.
+    private static final ThreadLocal<List<Player>> blockBreakers = ThreadLocal.withInitial(ArrayList::new);
 
-    public static void setBlockBreaker(Player player) { blockBreaker.set(player); }
-    public static void clearBlockBreaker() { blockBreaker.remove(); }
-    public static Player getBlockBreaker() { return blockBreaker.get(); }
+    /** Starts a scope; pair it with {@link #clearBlockBreaker()} on every path. */
+    public static void setBlockBreaker(Player player) { blockBreakers.get().add(player); }
+
+    /** Ends the innermost scope, restoring the one around it. */
+    public static void clearBlockBreaker() {
+        List<Player> stack = blockBreakers.get();
+        if (!stack.isEmpty()) stack.remove(stack.size() - 1);
+    }
+
+    public static Player getBlockBreaker() {
+        List<Player> stack = blockBreakers.get();
+        return stack.isEmpty() ? null : stack.get(stack.size() - 1);
+    }
+
+    /** Drops every scope on this thread: the end-of-tick safety net for a clear a throw skipped. */
+    public static void resetBlockBreakers() { blockBreakers.get().clear(); }
 
     public static boolean isMasterEnabled(Player player) { return Settings.isMasterEnabled(player.getUUID()); }
     public static boolean isBlocksEnabled(Player player) { return Settings.isBlocksEnabled(player.getUUID()); }
@@ -50,10 +68,35 @@ public final class AutoPickupApi {
         return insertDrops(player, drops);
     }
 
+    /**
+     * A hook for optional mods into every pickup, registered from each loader's mod init only when
+     * that mod is installed (see each loader's {@code CompatHandlers}).
+     */
+    public interface PickupHandler {
+        /** Sees all of one pickup's drops before any reach the inventory, and may shrink them. */
+        default void beforeInsert(Player player, List<ItemStack> drops) {}
+
+        /** Offered each stack before the player's inventory; returns what it did not take. */
+        default ItemStack insert(Player player, ItemStack stack) { return stack; }
+    }
+
+    private static final List<PickupHandler> pickupHandlers = new CopyOnWriteArrayList<>();
+
+    public static void registerPickupHandler(PickupHandler handler) {
+        pickupHandlers.add(handler);
+    }
+
     private static List<ItemStack> insertDrops(Player player, List<ItemStack> drops) {
+        for (PickupHandler handler : pickupHandlers) handler.beforeInsert(player, drops);
+
         List<ItemStack> unpicked = new ArrayList<>();
         for (ItemStack stack : drops) {
             if (stack.isEmpty()) continue;
+            for (PickupHandler handler : pickupHandlers) {
+                stack.setCount(handler.insert(player, stack.copy()).getCount());
+                if (stack.isEmpty()) break;
+            }
+            if (stack.isEmpty()) continue; // A handler took all of it
             if (VersionHelper.INSTANCE.getInventory(player).add(stack)) {
                 if (!stack.isEmpty()) unpicked.add(stack);
             } else {
@@ -63,17 +106,13 @@ public final class AutoPickupApi {
         return unpicked;
     }
 
-    public static void tryPickupBlockExperience(Player player, int experience) {
-        if (!isMasterEnabled(player) || !isBlockXpEnabled(player)) return;
-        giveExperience(player, experience);
-    }
-
     public static void tryPickupMobExperience(Player player, int experience) {
         if (!isMasterEnabled(player) || !isMobXpEnabled(player)) return;
         giveExperience(player, experience);
     }
 
-    private static void giveExperience(Player player, int experience) {
+    /** Gives XP, repairing Mending items first. Checks no settings; callers do. */
+    static void giveExperience(Player player, int experience) {
         Level world = VersionHelper.INSTANCE.getLevel(player);
         if (experience <= 0 || world.isClientSide() || !(world instanceof ServerLevel)) return;
         ServerLevel serverLevel = (ServerLevel) world;

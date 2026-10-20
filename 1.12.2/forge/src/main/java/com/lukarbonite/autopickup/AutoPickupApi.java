@@ -19,11 +19,28 @@ import java.util.List;
  */
 public final class AutoPickupApi {
 
-    private static final ThreadLocal<EntityPlayer> blockBreaker = new ThreadLocal<>();
+    // The player the innermost compat scope (TreeHarvester, FallingTree, VeinMiner) is breaking for.
+    // A stack, so a nested scope (FallingTree's BlockBreakListenerMixin around TreeBreakingHandlerMixin)
+    // gives the outer player back when it ends instead of wiping it. A list rather than an ArrayDeque,
+    // which rejects null, so every set stays matched by a clear even if a caller passes null.
+    private static final ThreadLocal<List<EntityPlayer>> blockBreakers = ThreadLocal.withInitial(ArrayList::new);
 
-    public static void setBlockBreaker(EntityPlayer player) { blockBreaker.set(player); }
-    public static void clearBlockBreaker() { blockBreaker.remove(); }
-    public static EntityPlayer getBlockBreaker() { return blockBreaker.get(); }
+    /** Starts a scope; pair it with {@link #clearBlockBreaker()} on every path. */
+    public static void setBlockBreaker(EntityPlayer player) { blockBreakers.get().add(player); }
+
+    /** Ends the innermost scope, restoring the one around it. */
+    public static void clearBlockBreaker() {
+        List<EntityPlayer> stack = blockBreakers.get();
+        if (!stack.isEmpty()) stack.remove(stack.size() - 1);
+    }
+
+    public static EntityPlayer getBlockBreaker() {
+        List<EntityPlayer> stack = blockBreakers.get();
+        return stack.isEmpty() ? null : stack.get(stack.size() - 1);
+    }
+
+    /** Drops every scope on this thread: the end-of-tick safety net for a clear a throw skipped. */
+    public static void resetBlockBreakers() { blockBreakers.get().clear(); }
 
     public static boolean isMasterEnabled(EntityPlayer player) { return Settings.isMasterEnabled(player.getUniqueID()); }
     public static boolean isBlocksEnabled(EntityPlayer player) { return Settings.isBlocksEnabled(player.getUniqueID()); }
@@ -65,17 +82,13 @@ public final class AutoPickupApi {
         return unpicked;
     }
 
-    public static void tryPickupBlockExperience(EntityPlayer player, int experience) {
-        if (!isMasterEnabled(player) || !isBlockXpEnabled(player)) return;
-        giveExperience(player, experience);
-    }
-
     public static void tryPickupMobExperience(EntityPlayer player, int experience) {
         if (!isMasterEnabled(player) || !isMobXpEnabled(player)) return;
         giveExperience(player, experience);
     }
 
-    private static void giveExperience(EntityPlayer player, int experience) {
+    /** Gives XP, repairing Mending items first. Checks no settings; callers do. */
+    static void giveExperience(EntityPlayer player, int experience) {
         if (experience <= 0 || player.world.isRemote) return;
 
         List<ItemStack> mendable = new ArrayList<>();

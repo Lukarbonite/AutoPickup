@@ -7,3 +7,7 @@
 # These are Windows script files and should use crlf
 *.bat           text eol=crlf
 
+# Normalize every text file to LF in the repository, and check Java sources out as LF everywhere so
+# copies of the same file never differ only by line endings (see ./gradlew driftCheck).
+* text=auto
+*.java text eol=lf

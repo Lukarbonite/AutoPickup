@@ -13,24 +13,16 @@ public class NeoforgeMixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         // TreeHarvester 9.5 moved from com.natamus to com.serilum: apply only the copy matching the installed jar
-        if (mixinClassName.contains(".compat.treeharvester.natamus.") && !classExists("com/natamus/treeharvester_common_neoforge/config/ConfigHandler.class")) {
+        if ((mixinClassName.contains(".compat.treeharvester.natamus.") || targetClassName.startsWith("com.natamus.treeharvester")) && !classExists("com/natamus/treeharvester_common_neoforge/config/ConfigHandler.class")) {
             return false;
         }
-        if (mixinClassName.contains(".compat.treeharvester.serilum.") && !classExists("com/serilum/treeharvester_common_neoforge/config/ConfigHandler.class")) {
+        if ((mixinClassName.contains(".compat.treeharvester.serilum.") || targetClassName.startsWith("com.serilum.treeharvester")) && !classExists("com/serilum/treeharvester_common_neoforge/config/ConfigHandler.class")) {
             return false;
         }
         if (mixinClassName.contains(".compat.treeharvester")) {
             try {
                 return FMLLoader.getCurrent().getLoadingModList() != null &&
                         FMLLoader.getCurrent().getLoadingModList().getModFileById("treeharvester") != null;
-            } catch (Exception e) {
-                return false;
-            }
-        }
-        if (mixinClassName.contains(".compat.travelersbackpack")) {
-            try {
-                return FMLLoader.getCurrent().getLoadingModList() != null &&
-                        FMLLoader.getCurrent().getLoadingModList().getModFileById("travelersbackpack") != null;
             } catch (Exception e) {
                 return false;
             }

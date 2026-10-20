@@ -13,17 +13,14 @@ public class FabricMixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         // TreeHarvester 9.5 moved from com.natamus to com.serilum: apply only the copy matching the installed jar
-        if (mixinClassName.contains(".compat.treeharvester.natamus.") && !classExists("com/natamus/treeharvester_common_fabric/config/ConfigHandler.class")) {
+        if ((mixinClassName.contains(".compat.treeharvester.natamus.") || targetClassName.startsWith("com.natamus.treeharvester")) && !classExists("com/natamus/treeharvester_common_fabric/config/ConfigHandler.class")) {
             return false;
         }
-        if (mixinClassName.contains(".compat.treeharvester.serilum.") && !classExists("com/serilum/treeharvester_common_fabric/config/ConfigHandler.class")) {
+        if ((mixinClassName.contains(".compat.treeharvester.serilum.") || targetClassName.startsWith("com.serilum.treeharvester")) && !classExists("com/serilum/treeharvester_common_fabric/config/ConfigHandler.class")) {
             return false;
         }
         if (mixinClassName.contains(".compat.treeharvester")) {
             return FabricLoader.getInstance().isModLoaded("treeharvester");
-        }
-        if (mixinClassName.contains(".compat.travelersbackpack")) {
-            return FabricLoader.getInstance().isModLoaded("travelersbackpack");
         }
         if (mixinClassName.contains(".compat.fallingtree")) {
             return FabricLoader.getInstance().isModLoaded("fallingtree");

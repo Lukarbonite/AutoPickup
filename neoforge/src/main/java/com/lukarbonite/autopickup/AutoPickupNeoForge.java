@@ -1,5 +1,6 @@
 package com.lukarbonite.autopickup;
 
+import com.lukarbonite.autopickup.compat.CompatHandlers;
 import com.lukarbonite.autopickup.client.AutoPickupNeoForgeClient;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -21,6 +22,7 @@ public class AutoPickupNeoForge {
 
     public AutoPickupNeoForge(IEventBus modEventBus, ModContainer modContainer) {
         AutoPickupCommon.init();
+        CompatHandlers.register(); // Pickup handlers for optional mods that are installed
         NeoForge.EVENT_BUS.addListener(this::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(this::onServerStarted);
         NeoForge.EVENT_BUS.addListener(this::onServerStopping);

@@ -6,12 +6,10 @@
   "mixins": [
     "ShearsItemMixin",
     "compat.veinminer.VeinMinerEventMixin",
-    "compat.treeharvester.natamus.AutoPickupApiMixin_TreeHarvester",
     "compat.treeharvester.natamus.LeafEventsMixin",
     "compat.treeharvester.natamus.LeafProcessingMixin",
     "compat.treeharvester.natamus.TreeCutEventsMixin",
     "compat.treeharvester.LeavesBlockDecayMixin",
-    "compat.travelersbackpack.AutoPickupTBMixin",
     "compat.fallingtree.FallingTreeFallingBlockMixin",
     "compat.fallingtree.TreeBreakingHandlerMixin",
     "compat.fallingtree.FallingTreeLeavesDecayMixin",

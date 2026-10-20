@@ -39,8 +39,11 @@ public class TreeCutEventsMixin {
         Player player = AutoPickupApi.getBlockBreaker();
         if (player != null) {
             AutoPickupSessions.beginDropContext(player, pos);
-            original.call(world, pos);
-            AutoPickupSessions.endDropContext(player);
+            try {
+                original.call(world, pos);
+            } finally {
+                AutoPickupSessions.endDropContext(player);
+            }
         } else {
             original.call(world, pos);
         }

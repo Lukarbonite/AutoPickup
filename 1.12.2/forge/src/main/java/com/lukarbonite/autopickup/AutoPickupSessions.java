@@ -49,7 +49,8 @@ public final class AutoPickupSessions {
     public static boolean hasDropContext(EntityPlayer player) { return TRACKER.hasDropContext(player); }
     public static void endDropContext(EntityPlayer player) { TRACKER.endDropContext(player); }
 
-    public static EntityPlayer findOwner(Vec3d pos) { return TRACKER.findOwner(pos.x, pos.y, pos.z); }
+    /** The player whose own break or use action is running right now (on-stack), or null. */
+    public static EntityPlayer currentBreakOwner() { return TRACKER.currentBreakOwner(); }
     public static EntityPlayer findOwnerInDropContext(Vec3d pos) { return TRACKER.findOwnerInDropContext(pos.x, pos.y, pos.z); }
     public static EntityPlayer findOwnerByBreakPos(Vec3d pos) { return TRACKER.findOwnerByBreakPos(pos.x, pos.y, pos.z); }
     public static EntityPlayer findOwnerInUseContext(Vec3d pos) { return TRACKER.findOwnerInUseContext(pos.x, pos.y, pos.z); }

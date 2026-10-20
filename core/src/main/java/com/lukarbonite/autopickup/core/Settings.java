@@ -4,55 +4,60 @@ import com.lukarbonite.autopickup.AutoPickupConfig;
 import com.lukarbonite.autopickup.PlayerConfigs;
 
 import java.util.UUID;
-import java.util.function.Function;
 
 /**
- * Resolves a player's effective settings from the admin override, their client preference and the
- * server's global config, in that order. Keyed by UUID so it has no Minecraft dependency; each
- * version's {@code AutoPickupApi} passes its player's UUID in.
+ * Resolves a player's effective settings from the admin override, their own preference and the
+ * server's global config, in that order. Their preference (the last value they set, by command or
+ * through the mod's client) only counts when the server allows it. Keyed by UUID so it has no
+ * Minecraft dependency; each version's {@code AutoPickupApi} passes its player's UUID in.
  */
 public final class Settings {
 
     private Settings() {}
 
-    private static boolean resolve(UUID player,
-                                   Function<PlayerConfigs.PlayerState, Boolean> overrideGetter,
-                                   Function<PlayerConfigs.PlayerState, Boolean> clientGetter,
-                                   boolean specificAllowance,
-                                   boolean serverDefault) {
-        PlayerConfigs.PlayerState state = PlayerConfigs.getState(player);
-        Boolean override = overrideGetter.apply(state);
-        if (override != null) return override;
-        if (specificAllowance) return clientGetter.apply(state);
-        return serverDefault;
+    /** Which tier decided a player's setting, as the {@code /autopickup} table shows it. */
+    public enum Source {
+        ADMIN_OVERRIDE("admin override"),
+        YOUR_SETTING("your setting"),
+        SERVER_DEFAULT("server default");
+
+        public final String label;
+
+        Source(String label) { this.label = label; }
     }
 
-    public static boolean isMasterEnabled(UUID player) {
-        AutoPickupConfig cfg = AutoPickupConfig.getInstance();
-        return resolve(player, s -> s.overrideMaster, s -> s.clientMaster, cfg.allowMaster, cfg.autoPickup);
+    /** A player's effective value for one setting, and where it came from. */
+    public static final class Resolved {
+        public final boolean value;
+        public final Source source;
+
+        Resolved(boolean value, Source source) {
+            this.value = value;
+            this.source = source;
+        }
     }
-    public static boolean isBlocksEnabled(UUID player) {
+
+    public static Resolved resolve(UUID player, Toggle t) {
         AutoPickupConfig cfg = AutoPickupConfig.getInstance();
-        return resolve(player, s -> s.overrideBlocks, s -> s.clientBlocks, cfg.allowBlocks, cfg.autoPickupBlocks);
+        PlayerConfigs.PlayerState state = PlayerConfigs.peekState(player);
+        Boolean override = state == null ? null : state.override(t);
+        if (override != null) return new Resolved(override, Source.ADMIN_OVERRIDE);
+        if (cfg.isAllowed(t)) {
+            Boolean own = PlayerConfigs.preference(player, t);
+            if (own != null) return new Resolved(own, Source.YOUR_SETTING);
+        }
+        return new Resolved(cfg.get(t), Source.SERVER_DEFAULT);
     }
-    public static boolean isBlockXpEnabled(UUID player) {
-        AutoPickupConfig cfg = AutoPickupConfig.getInstance();
-        return resolve(player, s -> s.overrideBlockXp, s -> s.clientBlockXp, cfg.allowBlockXp, cfg.autoPickupBlockXp);
+
+    public static boolean isEnabled(UUID player, Toggle t) {
+        return resolve(player, t).value;
     }
-    public static boolean isMobLootEnabled(UUID player) {
-        AutoPickupConfig cfg = AutoPickupConfig.getInstance();
-        return resolve(player, s -> s.overrideMobLoot, s -> s.clientMobLoot, cfg.allowMobLoot, cfg.autoPickupMobLoot);
-    }
-    public static boolean isMobXpEnabled(UUID player) {
-        AutoPickupConfig cfg = AutoPickupConfig.getInstance();
-        return resolve(player, s -> s.overrideMobXp, s -> s.clientMobXp, cfg.allowMobXp, cfg.autoPickupMobXp);
-    }
-    public static boolean isSplitMobLootEnabled(UUID player) {
-        AutoPickupConfig cfg = AutoPickupConfig.getInstance();
-        return resolve(player, s -> s.overrideSplitMobLoot, s -> s.clientSplitMobLoot, cfg.allowSplitMobLoot, cfg.autoPickupSplitMobLoot);
-    }
-    public static boolean isSplitMobXpEnabled(UUID player) {
-        AutoPickupConfig cfg = AutoPickupConfig.getInstance();
-        return resolve(player, s -> s.overrideSplitMobXp, s -> s.clientSplitMobXp, cfg.allowSplitMobXp, cfg.autoPickupSplitMobXp);
-    }
+
+    public static boolean isMasterEnabled(UUID player) { return isEnabled(player, Toggle.MASTER); }
+    public static boolean isBlocksEnabled(UUID player) { return isEnabled(player, Toggle.BLOCKS); }
+    public static boolean isBlockXpEnabled(UUID player) { return isEnabled(player, Toggle.BLOCK_XP); }
+    public static boolean isMobLootEnabled(UUID player) { return isEnabled(player, Toggle.MOB_LOOT); }
+    public static boolean isMobXpEnabled(UUID player) { return isEnabled(player, Toggle.MOB_XP); }
+    public static boolean isSplitMobLootEnabled(UUID player) { return isEnabled(player, Toggle.SPLIT_MOB_LOOT); }
+    public static boolean isSplitMobXpEnabled(UUID player) { return isEnabled(player, Toggle.SPLIT_MOB_XP); }
 }

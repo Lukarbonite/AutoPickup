@@ -3,9 +3,12 @@ package com.lukarbonite.autopickup.core;
 import com.lukarbonite.autopickup.AutoPickupConfig;
 import com.lukarbonite.autopickup.PlayerConfigs;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -16,7 +19,9 @@ public final class CommandLogic {
 
     private CommandLogic() {}
 
-    // Bit flags for Boolean configs (Global & Client Sync)
+    // Bit flags for Boolean configs (Global & Client Sync). The wire values, kept as literals so a
+    // reordered Toggle shows up as a failing test instead of silently changing them; each equals
+    // Toggle.bit() for the matching toggle.
     public static final int FLAG_MASTER         = 1;       // Bit 0
     public static final int FLAG_BLOCKS         = 2;       // Bit 1
     public static final int FLAG_BLOCK_XP       = 4;       // Bit 2
@@ -24,54 +29,106 @@ public final class CommandLogic {
     public static final int FLAG_MOB_XP         = 16;      // Bit 4
     public static final int FLAG_SPLIT_LOOT     = 32;      // Bit 5
     public static final int FLAG_SPLIT_XP       = 64;      // Bit 6
-    public static final int FLAG_ALLOW_CLIENT   = 128;     // Bit 7 (Global only)
 
-    public static final List<String> GLOBAL_KEYS = Collections.unmodifiableList(Arrays.asList(
-            "master", "allow_master", "blocks", "allow_blocks", "blockXp", "allow_blockXp",
-            "mobLoot", "allow_mobLoot", "mobXp", "allow_mobXp", "splitMobLoot", "allow_splitMobLoot",
-            "splitMobXp", "allow_splitMobXp"));
+    /** Every {@code /autopickup global} key: each toggle's value key followed by its allow key. */
+    public static final List<String> GLOBAL_KEYS;
 
     /** The per-player setting names, without "all". */
-    public static final List<String> PLAYER_KEYS = Collections.unmodifiableList(Arrays.asList(
-            "master", "blocks", "blockXp", "mobLoot", "mobXp", "splitMobLoot", "splitMobXp"));
+    public static final List<String> PLAYER_KEYS;
 
     /** The keys {@code setPlayerConfig} suggests: every setting plus "all". */
-    public static final List<String> PLAYER_KEY_SUGGESTIONS = Collections.unmodifiableList(Arrays.asList(
-            "master", "blocks", "blockXp", "mobLoot", "mobXp", "splitMobLoot", "splitMobXp", "all"));
+    public static final List<String> PLAYER_KEY_SUGGESTIONS;
+
+    static {
+        List<String> global = new ArrayList<>();
+        List<String> player = new ArrayList<>();
+        for (Toggle t : Toggle.values()) {
+            global.add(t.key);
+            global.add(t.globalAllowKey());
+            player.add(t.key);
+        }
+        GLOBAL_KEYS = Collections.unmodifiableList(global);
+        PLAYER_KEYS = Collections.unmodifiableList(new ArrayList<>(player));
+        player.add("all");
+        PLAYER_KEY_SUGGESTIONS = Collections.unmodifiableList(player);
+    }
+
+    // Prefixes of the server's hidden chat replies, which the mod's client intercepts instead of
+    // showing in chat. Part of the wire format, like the masks.
+    public static final String REPLY_DATA = "[AP_DATA] ";
+    public static final String REPLY_PERM = "[AP_PERM] ";
+    public static final String REPLY_GLOBAL = "[AP_GLOBAL] ";
+    public static final String REPLY_OPEN_GUI = "[AP_OPEN_GUI]";
+
+    /** True for one of the server's hidden replies. */
+    public static boolean isReply(String text) {
+        return text.startsWith(REPLY_DATA) || text.startsWith(REPLY_PERM)
+                || text.startsWith(REPLY_GLOBAL) || text.startsWith(REPLY_OPEN_GUI);
+    }
 
     public static final List<String> OVERRIDE_VALUES = Collections.unmodifiableList(Arrays.asList("true", "false", "reset"));
 
-    /** {@code ap_config_sync}: stores the preferences a client sent as a {@code FLAG_*} bit mask. */
-    public static void applyClientSync(UUID player, int mask) {
-        PlayerConfigs.setClientPreference(player,
-                (mask & FLAG_MASTER) != 0, (mask & FLAG_BLOCKS) != 0, (mask & FLAG_BLOCK_XP) != 0,
-                (mask & FLAG_MOB_LOOT) != 0, (mask & FLAG_MOB_XP) != 0, (mask & FLAG_SPLIT_LOOT) != 0, (mask & FLAG_SPLIT_XP) != 0);
+    /** Told to a player whose client sync replaced a preference they had, such as one set by command. */
+    public static final String SYNC_REPLACED_NOTE = "Your AutoPickup settings were updated from your client";
+
+    /**
+     * {@code ap_config_sync}: stores the preferences a client sent as a {@code FLAG_*} bit mask.
+     *
+     * @return true if it changed a value the player already had; the command then shows
+     *         {@link #SYNC_REPLACED_NOTE}
+     */
+    public static boolean applyClientSync(UUID player, int mask) {
+        Map<Toggle, Boolean> preferences = new EnumMap<>(Toggle.class);
+        for (Toggle t : Toggle.values()) preferences.put(t, (mask & t.bit()) != 0);
+        return PlayerConfigs.setClientPreferences(player, preferences);
     }
 
     public static boolean isClientAllowed(AutoPickupConfig config, String key) {
-        switch (key.toLowerCase()) {
-            case "master": return config.allowMaster;
-            case "blocks": return config.allowBlocks;
-            case "blockxp": return config.allowBlockXp;
-            case "mobloot": return config.allowMobLoot;
-            case "mobxp": return config.allowMobXp;
-            case "splitmobloot": return config.allowSplitMobLoot;
-            case "splitmobxp": return config.allowSplitMobXp;
-            default: return false;
+        Toggle t = Toggle.byKey(key);
+        return t != null && config.isAllowed(t);
+    }
+
+    /** Where a {@code setPlayerConfig} edit of one setting goes. */
+    public enum PlayerEdit {
+        /** An op: the saved admin override, which beats every other tier. */
+        OVERRIDE,
+        /** A player editing themselves: their own preference, which still respects {@code allow_*}. */
+        PREFERENCE,
+        DENIED
+    }
+
+    public static PlayerEdit playerEdit(boolean isOp, boolean isSelf, AutoPickupConfig config, String key) {
+        if (isOp) return PlayerEdit.OVERRIDE;
+        // A non-op must not write an admin override for themselves: it would outlive the allow flag
+        // that let them make the edit, since overrides win over allow_* and are saved.
+        if (isSelf && isClientAllowed(config, key)) return PlayerEdit.PREFERENCE;
+        return PlayerEdit.DENIED;
+    }
+
+    /**
+     * Stores an allowed edit in the tier {@link #playerEdit} chose.
+     *
+     * @return false, changing nothing, if the key is not a per-player setting
+     */
+    public static boolean applyPlayerEdit(PlayerEdit edit, UUID target, String key, Boolean value) {
+        switch (edit) {
+            case OVERRIDE: return PlayerConfigs.setAdminOverride(target, key, value);
+            case PREFERENCE: return PlayerConfigs.setClientPreference(target, key, value);
+            default: throw new IllegalArgumentException("Edit was denied");
         }
+    }
+
+    /** True if {@code key} (any case) names a per-player setting. "all" is not one; expand it first. */
+    public static boolean isPlayerKey(String key) {
+        return Toggle.byKey(key) != null;
     }
 
     /** A player's overrides, two bits per setting (see {@link #encodeTristate}), for {@code [AP_DATA]}. */
     public static int playerOverrideMask(UUID player) {
-        PlayerConfigs.PlayerState s = PlayerConfigs.getState(player);
+        PlayerConfigs.PlayerState s = PlayerConfigs.peekState(player);
+        if (s == null) return 0; // No overrides: every setting unset
         int mask = 0;
-        mask |= encodeTristate(s.overrideMaster) << 0;
-        mask |= encodeTristate(s.overrideBlocks) << 2;
-        mask |= encodeTristate(s.overrideBlockXp) << 4;
-        mask |= encodeTristate(s.overrideMobLoot) << 6;
-        mask |= encodeTristate(s.overrideMobXp) << 8;
-        mask |= encodeTristate(s.overrideSplitMobLoot) << 10;
-        mask |= encodeTristate(s.overrideSplitMobXp) << 12;
+        for (Toggle t : Toggle.values()) mask |= encodeTristate(s.override(t)) << (t.ordinal() * 2);
         return mask;
     }
 
@@ -79,29 +136,11 @@ public final class CommandLogic {
     public static int globalMask() {
         AutoPickupConfig config = AutoPickupConfig.getInstance();
         int mask = 0;
-
         // Pack bits in pairs to match the UI loop (i*2 = val, i*2+1 = allow)
-        mask |= (config.autoPickup ? 1 : 0) << 0;
-        mask |= (config.allowMaster ? 1 : 0) << 1;
-
-        mask |= (config.autoPickupBlocks ? 1 : 0) << 2;
-        mask |= (config.allowBlocks ? 1 : 0) << 3;
-
-        mask |= (config.autoPickupBlockXp ? 1 : 0) << 4;
-        mask |= (config.allowBlockXp ? 1 : 0) << 5;
-
-        mask |= (config.autoPickupMobLoot ? 1 : 0) << 6;
-        mask |= (config.allowMobLoot ? 1 : 0) << 7;
-
-        mask |= (config.autoPickupMobXp ? 1 : 0) << 8;
-        mask |= (config.allowMobXp ? 1 : 0) << 9;
-
-        mask |= (config.autoPickupSplitMobLoot ? 1 : 0) << 10;
-        mask |= (config.allowSplitMobLoot ? 1 : 0) << 11;
-
-        mask |= (config.autoPickupSplitMobXp ? 1 : 0) << 12;
-        mask |= (config.allowSplitMobXp ? 1 : 0) << 13;
-
+        for (Toggle t : Toggle.values()) {
+            mask |= (config.get(t) ? 1 : 0) << (t.ordinal() * 2);
+            mask |= (config.isAllowed(t) ? 1 : 0) << (t.ordinal() * 2 + 1);
+        }
         return mask;
     }
 
@@ -130,65 +169,100 @@ public final class CommandLogic {
         return key.equalsIgnoreCase("all") ? PLAYER_KEYS : Collections.singletonList(key);
     }
 
-    /** Sets one global config key and saves the config. Unknown keys are saved unchanged. */
-    public static void setGlobal(String key, boolean value) {
+    /**
+     * Sets one global config key (any case) and saves the config.
+     *
+     * @return false, without saving, if the key is not one of {@link #GLOBAL_KEYS}
+     */
+    public static boolean setGlobal(String key, boolean value) {
         AutoPickupConfig config = AutoPickupConfig.getInstance();
 
-        switch (key) {
-            case "master": config.autoPickup = value; break;
-            case "allow_master": config.allowMaster = value; break;
-
-            case "blocks": config.autoPickupBlocks = value; break;
-            case "allow_blocks": config.allowBlocks = value; break;
-
-            case "blockXp": config.autoPickupBlockXp = value; break;
-            case "allow_blockXp": config.allowBlockXp = value; break;
-
-            case "mobLoot": config.autoPickupMobLoot = value; break;
-            case "allow_mobLoot": config.allowMobLoot = value; break;
-
-            case "mobXp": config.autoPickupMobXp = value; break;
-            case "allow_mobXp": config.allowMobXp = value; break;
-
-            case "splitMobLoot": config.autoPickupSplitMobLoot = value; break;
-            case "allow_splitMobLoot": config.allowSplitMobLoot = value; break;
-
-            case "splitMobXp": config.autoPickupSplitMobXp = value; break;
-            case "allow_splitMobXp": config.allowSplitMobXp = value; break;
+        if (key.toLowerCase().startsWith("allow_")) {
+            Toggle t = Toggle.byKey(key.substring("allow_".length()));
+            if (t == null || key.equalsIgnoreCase("allow_autopickup")) return false;
+            config.setAllowed(t, value);
+        } else {
+            Toggle t = Toggle.byKey(key);
+            if (t == null || key.equalsIgnoreCase("autopickup")) return false;
+            config.set(t, value);
         }
 
         config.save();
+        return true;
     }
 
-    /** One line of the {@code /autopickup} status table. */
+    /**
+     * One line of the {@code /autopickup} status table. The text pieces are here so both command
+     * classes lay the table out the same; they only add colors.
+     */
     public static final class StatusRow {
         public final String name;
+        /** The server's value: what anyone without an override or an allowed preference gets. */
         public final boolean value;
         public final boolean clientDecides;
+        /** The viewing player's value and where it came from; null when the console views the table. */
+        public final Settings.Resolved viewer;
 
-        StatusRow(String name, boolean value, boolean clientDecides) {
+        StatusRow(String name, boolean value, boolean clientDecides, Settings.Resolved viewer) {
             this.name = name;
             this.value = value;
             this.clientDecides = clientDecides;
+            this.viewer = viewer;
         }
 
         /** The name padded to the table's first column, including the separator. */
-        public String label() { return String.format("%-20s | ", name); }
+        public String label() { return pad(name, NAME_WIDTH) + " | "; }
+
+        /** Text before the server value: {@code "CLIENT DECIDE (default: "} when players choose, else empty. */
+        public String serverPrefix() { return clientDecides ? "CLIENT DECIDE (default: " : ""; }
+
+        /** Text after the server value. */
+        public String serverSuffix() { return clientDecides ? ")" : ""; }
+
+        /** Pads the server cell to its column and adds the separator before the You column. */
+        public String serverPadding() {
+            String cell = serverPrefix() + onOff(value) + serverSuffix();
+            return pad("", SERVER_WIDTH - cell.length()) + " | ";
+        }
+
+        /** Space after the viewer's ON/OFF, so the source labels line up. */
+        public String viewerPadding() { return viewer.value ? "  " : " "; }
+
+        /** The viewer's source in parentheses, e.g. {@code "(server default)"}. */
+        public String viewerSource() { return "(" + viewer.source.label + ")"; }
+    }
+
+    private static final int NAME_WIDTH = 20;
+    private static final int SERVER_WIDTH = "CLIENT DECIDE (default: OFF)".length();
+
+    public static String onOff(boolean value) { return value ? "ON" : "OFF"; }
+
+    private static String pad(String text, int width) {
+        StringBuilder b = new StringBuilder(text);
+        while (b.length() < width) b.append(' ');
+        return b.toString();
     }
 
     public static final String STATUS_TITLE = "--- AutoPickup Global Configuration ---";
-    public static final String STATUS_HEADER = String.format("%-20s | %s", "Feature", "Server State");
-    public static final String STATUS_RULE = "---------------------------------------------";
 
-    public static List<StatusRow> statusRows() {
+    /** The column headings; with a viewer the table has a You column. */
+    public static String statusHeader(boolean withViewer) {
+        return withViewer
+                ? pad("Feature", NAME_WIDTH) + " | " + pad("Server", SERVER_WIDTH) + " | You"
+                : pad("Feature", NAME_WIDTH) + " | Server";
+    }
+
+    public static String statusRule(boolean withViewer) {
+        return pad("", withViewer ? NAME_WIDTH + SERVER_WIDTH + 26 : NAME_WIDTH + SERVER_WIDTH + 3).replace(' ', '-');
+    }
+
+    /** The table's rows; {@code viewer} is the player looking at it, or null for the console. */
+    public static List<StatusRow> statusRows(UUID viewer) {
         AutoPickupConfig c = AutoPickupConfig.getInstance();
-        return Arrays.asList(
-                new StatusRow("Master Toggle", c.autoPickup, c.allowMaster),
-                new StatusRow("Blocks", c.autoPickupBlocks, c.allowBlocks),
-                new StatusRow("Block XP", c.autoPickupBlockXp, c.allowBlockXp),
-                new StatusRow("Mob Loot", c.autoPickupMobLoot, c.allowMobLoot),
-                new StatusRow("Mob XP", c.autoPickupMobXp, c.allowMobXp),
-                new StatusRow("Split Mob Loot", c.autoPickupSplitMobLoot, c.allowSplitMobLoot),
-                new StatusRow("Split Mob XP", c.autoPickupSplitMobXp, c.allowSplitMobXp));
+        List<StatusRow> rows = new ArrayList<>();
+        for (Toggle t : Toggle.values()) {
+            rows.add(new StatusRow(t.label, c.get(t), c.isAllowed(t), viewer == null ? null : Settings.resolve(viewer, t)));
+        }
+        return rows;
     }
 }

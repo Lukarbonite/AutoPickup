@@ -20,14 +20,14 @@ public class ExperienceOrbAwardMixin {
     // Primary:    findOwnerInDropContext — tight per-block scope, synchronous XP.
     // Secondary:  findOwnerByBreakPos   — exact position match, covers deferred XP after
     //             endDropContext when the VeinMiner mixin successfully registers the position.
-    // Tertiary:   findOwner             — 6-block session radius, last resort for cases where
-    //             the VeinMiner mixin's private-method injection did not fire (e.g. distant
-    //             vein blocks whose position was never added to BREAK_OWNERS).
+    // Tertiary:   currentBreakOwner     : the player whose break is running right now (on-stack),
+    //             last resort for cases where the VeinMiner mixin's private-method injection did
+    //             not fire (e.g. vein blocks whose position was never added to breakOwners).
     @Inject(method = "award", at = @At("HEAD"), cancellable = true)
     private static void autopickup_captureVeinMinerXp(ServerLevel level, Vec3 pos, int amount, CallbackInfo ci) {
         Player player = AutoPickupSessions.findOwnerInDropContext(pos);
         if (player == null) player = AutoPickupSessions.findOwnerByBreakPos(pos);
-        if (player == null) player = AutoPickupSessions.findOwner(pos);
+        if (player == null) player = AutoPickupSessions.currentBreakOwner();
         if (player == null) return;
 
         if (AutoPickupApi.isMasterEnabled(player) && AutoPickupApi.isBlockXpEnabled(player)) {

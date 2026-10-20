@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.Iterator;
 import java.util.ServiceLoader;
+import java.util.Set;
 
 /**
  * Per-Minecraft-version API differences that common code cannot express directly.
@@ -47,6 +49,15 @@ public interface VersionHelper {
 
     /** Sends feedback to a command source; from 1.20 {@code sendSuccess} takes a supplier. */
     void sendSuccess(CommandSourceStack source, Component message, boolean broadcastToOps);
+
+    /** An entity's scoreboard tags: {@code getTags()} up to 1.21.11, {@code entityTags()} from 26.1. */
+    Set<String> entityTags(Entity entity);
+
+    /** True if a player or entity dropped this item: {@code getThrower()} up to 1.16, {@code getOwner()} from 1.17. */
+    boolean hasThrower(ItemEntity item);
+
+    /** Removes an entity from its world: {@code remove()} up to 1.16, {@code discard()} from 1.17. */
+    void discard(Entity entity);
 
     /** ServiceLoader lookup without Java 9's {@code findFirst()}. */
     final class Loader {

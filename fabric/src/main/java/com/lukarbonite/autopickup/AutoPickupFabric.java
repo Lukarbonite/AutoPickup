@@ -1,5 +1,6 @@
 package com.lukarbonite.autopickup;
 
+import com.lukarbonite.autopickup.compat.CompatHandlers;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -14,6 +15,7 @@ public class AutoPickupFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         AutoPickupCommon.init();
+        CompatHandlers.register(); // Pickup handlers for optional mods that are installed
 
         CommandRegistrationCallback.EVENT.register(
                 (dispatcher, registryAccess, environment) ->

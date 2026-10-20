@@ -1,5 +1,6 @@
 package com.lukarbonite.autopickup.client;
 
+import com.lukarbonite.autopickup.core.Toggle;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.isxander.yacl3.api.*;
 import dev.isxander.yacl3.api.controller.*;
@@ -52,18 +53,18 @@ public class AutoPickupYACLConfigScreen {
         ConfigCategory clientCat = ConfigCategory.createBuilder()
                 .name(new DynamicTabTitle("Client Settings", clientOptions, 0))
                 .option(createKeybindOption())
-                .option(clientBool("Master Toggle", () -> profile.master, v -> profile.master = v, () -> ClientConfigManager.allowMaster))
+                .option(clientBool(Toggle.MASTER))
                 .group(OptionGroup.createBuilder().name(Component.literal("Blocks"))
-                        .option(clientBool("Pickup Blocks", () -> profile.blocks, v -> profile.blocks = v, () -> ClientConfigManager.allowBlocks))
-                        .option(clientBool("Pickup Block XP", () -> profile.blockXp, v -> profile.blockXp = v, () -> ClientConfigManager.allowBlockXp))
+                        .option(clientBool(Toggle.BLOCKS))
+                        .option(clientBool(Toggle.BLOCK_XP))
                         .build())
                 .group(OptionGroup.createBuilder().name(Component.literal("Mobs"))
-                        .option(clientBool("Pickup Mob Loot", () -> profile.mobLoot, v -> profile.mobLoot = v, () -> ClientConfigManager.allowMobLoot))
-                        .option(clientBool("Pickup Mob XP", () -> profile.mobXp, v -> profile.mobXp = v, () -> ClientConfigManager.allowMobXp))
+                        .option(clientBool(Toggle.MOB_LOOT))
+                        .option(clientBool(Toggle.MOB_XP))
                         .build())
                 .group(OptionGroup.createBuilder().name(Component.literal("Multiplayer Splitting"))
-                        .option(clientBool("Split Mob Loot", () -> profile.splitMobLoot, v -> profile.splitMobLoot = v, () -> ClientConfigManager.allowSplitMobLoot))
-                        .option(clientBool("Split Mob XP", () -> profile.splitMobXp, v -> profile.splitMobXp = v, () -> ClientConfigManager.allowSplitMobXp))
+                        .option(clientBool(Toggle.SPLIT_MOB_LOOT))
+                        .option(clientBool(Toggle.SPLIT_MOB_XP))
                         .build())
                 .option(createTickerOption(0))
                 .build();
@@ -71,7 +72,7 @@ public class AutoPickupYACLConfigScreen {
 
         if (ClientSyncHandler.isAdmin) {
             ConfigCategory.Builder serverCat = ConfigCategory.createBuilder().name(new DynamicTabTitle("Server Config", serverOptions, 1));
-            for (int i = 0; i < 7; i++) {
+            for (int i = 0; i < Toggle.COUNT; i++) {
                 final int idx = i;
                 Option<ConfigUIUtils.ServerControl> sOpt = Option.<ConfigUIUtils.ServerControl>createBuilder()
                         .name(Component.literal(ConfigUIUtils.NAMES[idx]))
@@ -112,7 +113,7 @@ public class AutoPickupYACLConfigScreen {
                         }
                     }).build());
 
-            for(int i=0; i<7; i++) {
+            for(int i=0; i<Toggle.COUNT; i++) {
                 final int idx = i;
                 Option<ConfigUIUtils.Tristate> pOpt = Option.<ConfigUIUtils.Tristate>createBuilder()
                         .name(Component.literal("Override " + ConfigUIUtils.NAMES[idx]))
@@ -210,8 +211,10 @@ public class AutoPickupYACLConfigScreen {
                 }).build();
     }
 
-    private static Option<Boolean> clientBool(String name, Supplier<Boolean> g, Consumer<Boolean> s, Supplier<Boolean> allowed) {
-        return Option.<Boolean>createBuilder().name(Component.literal(name)).binding(true, g, s)
+    private static Option<Boolean> clientBool(Toggle t) {
+        ClientConfigManager.ClientProfile profile = ClientConfigManager.getProfile();
+        Supplier<Boolean> allowed = () -> ClientConfigManager.isAllowed(t);
+        return Option.<Boolean>createBuilder().name(Component.literal(t.uiName)).binding(t.defaultValue, () -> profile.get(t), v -> profile.set(t, v))
                 .customController(o -> new Controller<Boolean>() {
                     @Override public Option<Boolean> option() { return o; }
                     @Override public Component formatValue() { return o.pendingValue() ? Component.literal("ON").withStyle(ChatFormatting.GREEN) : Component.literal("OFF").withStyle(ChatFormatting.RED); }
@@ -264,7 +267,7 @@ public class AutoPickupYACLConfigScreen {
                             @Override public void render(GuiGraphics graphics, int mx, int my, float dl) {
                                 if (s.tabManager.getCurrentTab() instanceof YACLScreen.CategoryTab tab) {
                                     boolean changed = false;
-                                    for(int i=0; i<7; i++) {
+                                    for(int i=0; i<Toggle.COUNT; i++) {
                                         if (ClientSyncHandler.sAllows[i] != ConfigUIUtils.sAllowsSnap[i] || ClientSyncHandler.sVals[i] != ConfigUIUtils.sValsSnap[i]) changed = true;
                                         if (ConfigUIUtils.Tristate.fromEncoded(ClientSyncHandler.pValsEncoded[i]) != ConfigUIUtils.pValsSnap[i]) changed = true;
                                     }
@@ -291,9 +294,9 @@ public class AutoPickupYACLConfigScreen {
             if (type == 0) {
                 for (Option<?> o : options) if (o.changed()) changed = true;
             } else if (type == 1) {
-                for (int i=0; i<7; i++) if (ClientSyncHandler.sAllows[i] != ConfigUIUtils.sAllowsSnap[i] || ClientSyncHandler.sVals[i] != ConfigUIUtils.sValsSnap[i]) changed = true;
+                for (int i=0; i<Toggle.COUNT; i++) if (ClientSyncHandler.sAllows[i] != ConfigUIUtils.sAllowsSnap[i] || ClientSyncHandler.sVals[i] != ConfigUIUtils.sValsSnap[i]) changed = true;
             } else {
-                for (int i=0; i<7; i++) if (ConfigUIUtils.Tristate.fromEncoded(ClientSyncHandler.pValsEncoded[i]) != ConfigUIUtils.pValsSnap[i]) changed = true;
+                for (int i=0; i<Toggle.COUNT; i++) if (ConfigUIUtils.Tristate.fromEncoded(ClientSyncHandler.pValsEncoded[i]) != ConfigUIUtils.pValsSnap[i]) changed = true;
             }
             return changed ? Style.EMPTY.withColor(ChatFormatting.RED) : Style.EMPTY;
         }

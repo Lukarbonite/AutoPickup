@@ -50,7 +50,8 @@ public final class AutoPickupSessions {
     public static boolean hasDropContext(Player player) { return TRACKER.hasDropContext(player); }
     public static void endDropContext(Player player) { TRACKER.endDropContext(player); }
 
-    public static Player findOwner(Vec3 pos) { return TRACKER.findOwner(pos.x, pos.y, pos.z); }
+    /** The player whose own break or use action is running right now (on-stack), or null. */
+    public static Player currentBreakOwner() { return TRACKER.currentBreakOwner(); }
     public static Player findOwnerInDropContext(Vec3 pos) { return TRACKER.findOwnerInDropContext(pos.x, pos.y, pos.z); }
     public static Player findOwnerByBreakPos(Vec3 pos) { return TRACKER.findOwnerByBreakPos(pos.x, pos.y, pos.z); }
     public static Player findOwnerInUseContext(Vec3 pos) { return TRACKER.findOwnerInUseContext(pos.x, pos.y, pos.z); }

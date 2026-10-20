@@ -2,9 +2,10 @@ package com.lukarbonite.autopickup.mixin.compat.treeharvester.natamus;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import java.util.UUID;
+import com.lukarbonite.autopickup.compat.LeafOwners;
 import com.lukarbonite.autopickup.AutoPickupApi;
 import com.lukarbonite.autopickup.AutoPickupSessions;
-import com.lukarbonite.autopickup.util.OwnedBlockPos;
 import com.natamus.treeharvester_common_neoforge.events.LeafEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -31,8 +32,9 @@ public class LeafEventsMixin {
     }
 
     private static void handle(Level world, BlockPos pos, Runnable action) {
-        if (pos instanceof OwnedBlockPos owned && world.getServer() != null) {
-            Player p = world.getServer().getPlayerList().getPlayer(owned.getOwnerUUID());
+        UUID owner = LeafOwners.TREE_HARVESTER.peek(pos);
+        if (owner != null && world.getServer() != null) {
+            Player p = world.getServer().getPlayerList().getPlayer(owner);
             if (p != null) {
 
                 // This keeps the player's session alive in AutoPickupSessions.
@@ -42,10 +44,12 @@ public class LeafEventsMixin {
                 AutoPickupApi.setBlockBreaker(p);
                 AutoPickupSessions.beginDropContext(p, pos);
 
-                action.run();
-
-                AutoPickupSessions.endDropContext(p);
-                AutoPickupApi.clearBlockBreaker();
+                try {
+                    action.run();
+                } finally {
+                    AutoPickupSessions.endDropContext(p);
+                    AutoPickupApi.clearBlockBreaker();
+                }
                 return;
             }
         }

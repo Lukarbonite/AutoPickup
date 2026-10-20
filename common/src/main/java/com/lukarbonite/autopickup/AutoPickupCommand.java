@@ -25,16 +25,6 @@ public class AutoPickupCommand {
 
     private static final VersionHelper VH = VersionHelper.INSTANCE;
 
-    // Bit flags for Boolean configs (Global & Client Sync); defined in core so 1.12.2 shares them.
-    public static final int FLAG_MASTER         = CommandLogic.FLAG_MASTER;
-    public static final int FLAG_BLOCKS         = CommandLogic.FLAG_BLOCKS;
-    public static final int FLAG_BLOCK_XP       = CommandLogic.FLAG_BLOCK_XP;
-    public static final int FLAG_MOB_LOOT       = CommandLogic.FLAG_MOB_LOOT;
-    public static final int FLAG_MOB_XP         = CommandLogic.FLAG_MOB_XP;
-    public static final int FLAG_SPLIT_LOOT     = CommandLogic.FLAG_SPLIT_LOOT;
-    public static final int FLAG_SPLIT_XP       = CommandLogic.FLAG_SPLIT_XP;
-    public static final int FLAG_ALLOW_CLIENT   = CommandLogic.FLAG_ALLOW_CLIENT;
-
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("autopickup")
                 .executes(AutoPickupCommand::showServerStatus)
@@ -51,7 +41,6 @@ public class AutoPickupCommand {
                 )
                 .then(Commands.literal("setPlayerConfig")
                         .then(Commands.argument("target", EntityArgument.players())
-                                .requires(source -> true)
                                 .then(Commands.argument("key", StringArgumentType.word())
                                         .suggests((ctx, b) -> SharedSuggestionProvider.suggest(CommandLogic.PLAYER_KEY_SUGGESTIONS, b))
                                         .then(Commands.argument("value", StringArgumentType.word())
@@ -71,7 +60,7 @@ public class AutoPickupCommand {
                 .then(Commands.literal("check_perm")
                         .executes(ctx -> {
                             boolean op = checkPermission(ctx.getSource());
-                            VH.sendSuccess(ctx.getSource(), VH.literal("[AP_PERM] " + (op ? 1 : 0)), false);
+                            VH.sendSuccess(ctx.getSource(), VH.literal(CommandLogic.REPLY_PERM + (op ? 1 : 0)), false);
                             return 1;
                         })
                 )
@@ -80,14 +69,13 @@ public class AutoPickupCommand {
                 )
                 .then(Commands.literal("gui")
                         .executes(ctx -> {
-                            VH.sendSuccess(ctx.getSource(), VH.literal("[AP_OPEN_GUI]"), false);
+                            VH.sendSuccess(ctx.getSource(), VH.literal(CommandLogic.REPLY_OPEN_GUI), false);
                             return 1;
                         })
                 )
         );
 
         dispatcher.register(Commands.literal("ap_config_sync")
-                .requires(source -> true)
                 .then(Commands.argument("mask", IntegerArgumentType.integer())
                         .executes(AutoPickupCommand::executeSync))
         );
@@ -108,11 +96,13 @@ public class AutoPickupCommand {
     }
 
     private static int executeSync(CommandContext<CommandSourceStack> context) {
-        try {
-            ServerPlayer player = context.getSource().getPlayerOrException();
-            int mask = IntegerArgumentType.getInteger(context, "mask");
-            CommandLogic.applyClientSync(player.getUUID(), mask);
-        } catch (Exception ignored) {}
+        // Only players have preferences; the console and command blocks have nothing to sync.
+        ServerPlayer player = playerOf(context.getSource());
+        if (player == null) return 0;
+        if (CommandLogic.applyClientSync(player.getUUID(), IntegerArgumentType.getInteger(context, "mask"))) {
+            // The client's config replaced something the player had, such as a setting typed by command.
+            VH.sendSuccess(context.getSource(), VH.literal(CommandLogic.SYNC_REPLACED_NOTE).withStyle(ChatFormatting.YELLOW), false);
+        }
         return 1;
     }
 
@@ -124,7 +114,7 @@ public class AutoPickupCommand {
         if (target != null) {
             final int finalMask = CommandLogic.playerOverrideMask(target.getUUID());
             // Sending feedback directly to the command source (the admin)
-            VH.sendSuccess(context.getSource(), VH.literal("[AP_DATA] " + targetName + " " + finalMask), false);
+            VH.sendSuccess(context.getSource(), VH.literal(CommandLogic.REPLY_DATA + targetName + " " + finalMask), false);
             return 1;
         } else {
             context.getSource().sendFailure(VH.literal("Player '" + targetName + "' not found or is offline."));
@@ -134,7 +124,7 @@ public class AutoPickupCommand {
 
     private static int executeQueryGlobal(CommandContext<CommandSourceStack> context) {
         final int finalMask = CommandLogic.globalMask();
-        VH.sendSuccess(context.getSource(), VH.literal("[AP_GLOBAL] " + finalMask), false);
+        VH.sendSuccess(context.getSource(), VH.literal(CommandLogic.REPLY_GLOBAL + finalMask), false);
         return 1;
     }
 
@@ -162,22 +152,24 @@ public class AutoPickupCommand {
             boolean isSelf = playerOf(source) == target;
 
             for (String key : keysToProcess) {
-                boolean allowed = isOp;
-                if (!allowed && isSelf) {
-                    allowed = CommandLogic.isClientAllowed(config, key);
+                if (!CommandLogic.isPlayerKey(key)) {
+                    if (!silent) source.sendFailure(VH.literal("Unknown setting: " + key));
+                    continue;
                 }
 
-                if (!allowed) {
+                CommandLogic.PlayerEdit edit = CommandLogic.playerEdit(isOp, isSelf, config, key);
+                if (edit == CommandLogic.PlayerEdit.DENIED) {
                     if (!silent) source.sendFailure(VH.literal("Permission denied for setting: " + key));
                     continue;
                 }
 
-                PlayerConfigs.setAdminOverride(target.getUUID(), key, value);
+                CommandLogic.applyPlayerEdit(edit, target.getUUID(), key, value);
 
                 if (!silent) {
                     Component valText = value == null ? VH.literal("RESET").withStyle(ChatFormatting.YELLOW) :
                             VH.literal(String.valueOf(value)).withStyle(value ? ChatFormatting.GREEN : ChatFormatting.RED);
-                    VH.sendSuccess(source, VH.literal("Set override for ")
+                    String kind = edit == CommandLogic.PlayerEdit.OVERRIDE ? "override" : "preference";
+                    VH.sendSuccess(source, VH.literal("Set " + kind + " for ")
                             .append(target.getName())
                             .append(" [" + key + "] to ")
                             .append(valText), false);
@@ -189,15 +181,18 @@ public class AutoPickupCommand {
 
     private static int showServerStatus(CommandContext<CommandSourceStack> context) {
         CommandSourceStack s = context.getSource();
+        // A player also sees their own effective value and its source; the console only the server's.
+        ServerPlayer viewer = playerOf(s);
+        boolean withViewer = viewer != null;
 
         VH.sendSuccess(s, VH.literal(CommandLogic.STATUS_TITLE).withStyle(ChatFormatting.LIGHT_PURPLE), false);
 
         // Header for columns
-        VH.sendSuccess(s, VH.literal(CommandLogic.STATUS_HEADER), false);
-        VH.sendSuccess(s, VH.literal(CommandLogic.STATUS_RULE).withStyle(ChatFormatting.GRAY), false);
+        VH.sendSuccess(s, VH.literal(CommandLogic.statusHeader(withViewer)), false);
+        VH.sendSuccess(s, VH.literal(CommandLogic.statusRule(withViewer)).withStyle(ChatFormatting.GRAY), false);
 
         // Display all rows
-        for (CommandLogic.StatusRow row : CommandLogic.statusRows()) {
+        for (CommandLogic.StatusRow row : CommandLogic.statusRows(withViewer ? viewer.getUUID() : null)) {
             VH.sendSuccess(s, formatRow(row), false);
         }
 
@@ -207,19 +202,30 @@ public class AutoPickupCommand {
     private static Component formatRow(CommandLogic.StatusRow r) {
         MutableComponent row = VH.literal(r.label()).withStyle(ChatFormatting.WHITE);
 
-        if (r.clientDecides) {
-            row.append(VH.literal("CLIENT DECIDE").withStyle(ChatFormatting.AQUA));
-        } else {
-            row.append(VH.literal(r.value ? "ON" : "OFF").withStyle(r.value ? ChatFormatting.GREEN : ChatFormatting.RED));
+        row.append(VH.literal(r.serverPrefix()).withStyle(ChatFormatting.AQUA))
+                .append(onOff(r.value))
+                .append(VH.literal(r.serverSuffix()).withStyle(ChatFormatting.AQUA));
+
+        if (r.viewer != null) {
+            row.append(VH.literal(r.serverPadding()).withStyle(ChatFormatting.WHITE))
+                    .append(onOff(r.viewer.value))
+                    .append(VH.literal(r.viewerPadding() + r.viewerSource()).withStyle(ChatFormatting.GRAY));
         }
 
         return row;
     }
 
+    private static MutableComponent onOff(boolean value) {
+        return VH.literal(CommandLogic.onOff(value)).withStyle(value ? ChatFormatting.GREEN : ChatFormatting.RED);
+    }
+
     private static int setGlobal(CommandContext<CommandSourceStack> ctx, boolean silent) {
         String key = StringArgumentType.getString(ctx, "key");
         boolean value = BoolArgumentType.getBool(ctx, "value");
-        CommandLogic.setGlobal(key, value);
+        if (!CommandLogic.setGlobal(key, value)) {
+            ctx.getSource().sendFailure(VH.literal("Unknown setting: " + key + ". Valid keys: " + String.join(", ", CommandLogic.GLOBAL_KEYS)));
+            return 0;
+        }
         if (!silent) {
             VH.sendSuccess(ctx.getSource(), VH.literal("Global [" + key + "] set to " + value).withStyle(ChatFormatting.GREEN), false);
         }

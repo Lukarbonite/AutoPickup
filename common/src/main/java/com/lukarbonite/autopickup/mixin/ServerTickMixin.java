@@ -1,5 +1,6 @@
 package com.lukarbonite.autopickup.mixin;
 
+import com.lukarbonite.autopickup.compat.LeafOwners;
 import com.lukarbonite.autopickup.AutoPickupApi;
 import com.lukarbonite.autopickup.ExperienceCache;
 import com.lukarbonite.autopickup.AutoPickupSessions;
@@ -26,7 +27,11 @@ public class ServerTickMixin {
         // Close leftover mob-death scopes and age out tracked corpses.
         MobDeathDrops.onServerTickEnd();
 
-        // Clear the legacy block breaker context at the end of every tick (harmless if unused).
-        AutoPickupApi.clearBlockBreaker();
+        // Age and prune the tree mods' leaf owners.
+        LeafOwners.onServerTickEnd();
+
+        // Drop any compat block-breaker scope still open (a throw skipped its clear), so it can
+        // never credit the next tick's drops to that player.
+        AutoPickupApi.resetBlockBreakers();
     }
 }

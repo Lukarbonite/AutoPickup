@@ -16,13 +16,13 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.lukarbonite.fabric.AutoPickupFabric"
+			"com.lukarbonite.autopickup.AutoPickupFabric"
 		],
 		"client": [
-			"com.lukarbonite.fabric.client.AutoPickupClient"
+			"com.lukarbonite.autopickup.client.AutoPickupClient"
 		],
 		"modmenu": [
-			"com.lukarbonite.fabric.compat.ModMenuIntegration"
+			"com.lukarbonite.autopickup.compat.ModMenuIntegration"
 		]
 	},
 	"mixins": [

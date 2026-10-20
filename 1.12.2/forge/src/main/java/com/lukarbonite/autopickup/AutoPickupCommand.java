@@ -24,16 +24,6 @@ import java.util.List;
  */
 public class AutoPickupCommand extends CommandBase {
 
-    // Bit flags for Boolean configs (Global & Client Sync); defined in core so every version shares them.
-    public static final int FLAG_MASTER         = CommandLogic.FLAG_MASTER;
-    public static final int FLAG_BLOCKS         = CommandLogic.FLAG_BLOCKS;
-    public static final int FLAG_BLOCK_XP       = CommandLogic.FLAG_BLOCK_XP;
-    public static final int FLAG_MOB_LOOT       = CommandLogic.FLAG_MOB_LOOT;
-    public static final int FLAG_MOB_XP         = CommandLogic.FLAG_MOB_XP;
-    public static final int FLAG_SPLIT_LOOT     = CommandLogic.FLAG_SPLIT_LOOT;
-    public static final int FLAG_SPLIT_XP       = CommandLogic.FLAG_SPLIT_XP;
-    public static final int FLAG_ALLOW_CLIENT   = CommandLogic.FLAG_ALLOW_CLIENT;
-
     private static final List<String> SUBCOMMANDS = Arrays.asList(
             "global", "setPlayerConfig", "query_player", "check_perm", "query_global", "gui");
 
@@ -95,13 +85,13 @@ public class AutoPickupCommand extends CommandBase {
                 queryPlayer(server, sender, args[1]);
                 return;
             case "check_perm":
-                reply(sender, text("[AP_PERM] " + (isOp(server, sender) ? 1 : 0), null));
+                reply(sender, text(CommandLogic.REPLY_PERM + (isOp(server, sender) ? 1 : 0), null));
                 return;
             case "query_global":
-                reply(sender, text("[AP_GLOBAL] " + CommandLogic.globalMask(), null));
+                reply(sender, text(CommandLogic.REPLY_GLOBAL + CommandLogic.globalMask(), null));
                 return;
             case "gui":
-                reply(sender, text("[AP_OPEN_GUI]", null));
+                reply(sender, text(CommandLogic.REPLY_OPEN_GUI, null));
                 return;
             default:
                 throw new WrongUsageException(getUsage(sender));
@@ -117,7 +107,10 @@ public class AutoPickupCommand extends CommandBase {
     }
 
     private static void setGlobal(ICommandSender sender, String key, boolean value, boolean silent) {
-        CommandLogic.setGlobal(key, value);
+        if (!CommandLogic.setGlobal(key, value)) {
+            fail(sender, "Unknown setting: " + key + ". Valid keys: " + String.join(", ", CommandLogic.GLOBAL_KEYS));
+            return;
+        }
         if (!silent) reply(sender, text("Global [" + key + "] set to " + value, TextFormatting.GREEN));
     }
 
@@ -125,7 +118,7 @@ public class AutoPickupCommand extends CommandBase {
         EntityPlayerMP target = server.getPlayerList().getPlayerByUsername(targetName);
         if (target != null) {
             // Sending feedback directly to the command source (the admin)
-            reply(sender, text("[AP_DATA] " + targetName + " " + CommandLogic.playerOverrideMask(target.getUniqueID()), null));
+            reply(sender, text(CommandLogic.REPLY_DATA + targetName + " " + CommandLogic.playerOverrideMask(target.getUniqueID()), null));
         } else {
             fail(sender, "Player '" + targetName + "' not found or is offline.");
         }
@@ -153,22 +146,24 @@ public class AutoPickupCommand extends CommandBase {
             boolean isSelf = sender == target;
 
             for (String key : keysToProcess) {
-                boolean allowed = isOp;
-                if (!allowed && isSelf) {
-                    allowed = CommandLogic.isClientAllowed(config, key);
+                if (!CommandLogic.isPlayerKey(key)) {
+                    if (!silent) fail(sender, "Unknown setting: " + key);
+                    continue;
                 }
 
-                if (!allowed) {
+                CommandLogic.PlayerEdit edit = CommandLogic.playerEdit(isOp, isSelf, config, key);
+                if (edit == CommandLogic.PlayerEdit.DENIED) {
                     if (!silent) fail(sender, "Permission denied for setting: " + key);
                     continue;
                 }
 
-                PlayerConfigs.setAdminOverride(target.getUniqueID(), key, value);
+                CommandLogic.applyPlayerEdit(edit, target.getUniqueID(), key, value);
 
                 if (!silent) {
                     ITextComponent valText = value == null ? text("RESET", TextFormatting.YELLOW)
                             : text(String.valueOf(value), value ? TextFormatting.GREEN : TextFormatting.RED);
-                    reply(sender, text("Set override for ", null)
+                    String kind = edit == CommandLogic.PlayerEdit.OVERRIDE ? "override" : "preference";
+                    reply(sender, text("Set " + kind + " for ", null)
                             .appendSibling(target.getDisplayName())
                             .appendText(" [" + key + "] to ")
                             .appendSibling(valText));
@@ -178,22 +173,33 @@ public class AutoPickupCommand extends CommandBase {
     }
 
     private static void showServerStatus(ICommandSender sender) {
+        // A player also sees their own effective value and its source; the console only the server's.
+        EntityPlayerMP viewer = sender instanceof EntityPlayerMP ? (EntityPlayerMP) sender : null;
+        boolean withViewer = viewer != null;
+
         reply(sender, text(CommandLogic.STATUS_TITLE, TextFormatting.LIGHT_PURPLE));
 
         // Header for columns
-        reply(sender, text(CommandLogic.STATUS_HEADER, null));
-        reply(sender, text(CommandLogic.STATUS_RULE, TextFormatting.GRAY));
+        reply(sender, text(CommandLogic.statusHeader(withViewer), null));
+        reply(sender, text(CommandLogic.statusRule(withViewer), TextFormatting.GRAY));
 
         // Display all rows
-        for (CommandLogic.StatusRow r : CommandLogic.statusRows()) {
-            ITextComponent row = text(r.label(), TextFormatting.WHITE);
-            if (r.clientDecides) {
-                row.appendSibling(text("CLIENT DECIDE", TextFormatting.AQUA));
-            } else {
-                row.appendSibling(text(r.value ? "ON" : "OFF", r.value ? TextFormatting.GREEN : TextFormatting.RED));
+        for (CommandLogic.StatusRow r : CommandLogic.statusRows(withViewer ? viewer.getUniqueID() : null)) {
+            ITextComponent row = text(r.label(), TextFormatting.WHITE)
+                    .appendSibling(text(r.serverPrefix(), TextFormatting.AQUA))
+                    .appendSibling(onOff(r.value))
+                    .appendSibling(text(r.serverSuffix(), TextFormatting.AQUA));
+            if (r.viewer != null) {
+                row.appendSibling(text(r.serverPadding(), TextFormatting.WHITE))
+                        .appendSibling(onOff(r.viewer.value))
+                        .appendSibling(text(r.viewerPadding() + r.viewerSource(), TextFormatting.GRAY));
             }
             reply(sender, row);
         }
+    }
+
+    private static ITextComponent onOff(boolean value) {
+        return text(CommandLogic.onOff(value), value ? TextFormatting.GREEN : TextFormatting.RED);
     }
 
     @Override
@@ -244,8 +250,13 @@ public class AutoPickupCommand extends CommandBase {
         public void execute(MinecraftServer server, ICommandSender sender, String[] args) {
             if (!(sender instanceof EntityPlayerMP) || args.length < 1) return;
             try {
-                CommandLogic.applyClientSync(((EntityPlayerMP) sender).getUniqueID(), Integer.parseInt(args[0]));
-            } catch (NumberFormatException ignored) {}
+                if (CommandLogic.applyClientSync(((EntityPlayerMP) sender).getUniqueID(), Integer.parseInt(args[0]))) {
+                    // The client's config replaced something the player had, such as a setting typed by command.
+                    reply(sender, text(CommandLogic.SYNC_REPLACED_NOTE, TextFormatting.YELLOW));
+                }
+            } catch (NumberFormatException e) {
+                AutoPickupCommon.LOGGER.warn("Ignoring malformed ap_config_sync mask from {}: {}", sender.getName(), args[0]);
+            }
         }
     }
 }

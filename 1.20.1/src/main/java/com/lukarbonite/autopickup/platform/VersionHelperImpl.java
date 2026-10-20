@@ -4,6 +4,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -14,6 +15,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+
+import java.util.Set;
 
 public class VersionHelperImpl implements VersionHelper {
 
@@ -52,5 +55,20 @@ public class VersionHelperImpl implements VersionHelper {
     @Override
     public void sendSuccess(CommandSourceStack source, Component message, boolean broadcastToOps) {
         source.sendSuccess(() -> message, broadcastToOps);
+    }
+
+    @Override
+    public Set<String> entityTags(Entity entity) {
+        return entity.getTags();
+    }
+
+    @Override
+    public boolean hasThrower(ItemEntity item) {
+        return item.getOwner() != null;
+    }
+
+    @Override
+    public void discard(Entity entity) {
+        entity.discard();
     }
 }

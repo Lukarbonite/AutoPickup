@@ -4,6 +4,7 @@ import com.lukarbonite.autopickup.client.AutoPickupKeyBindings;
 import com.lukarbonite.autopickup.client.ClientConfigManager;
 import com.lukarbonite.autopickup.client.ClientNetworkManager;
 import com.lukarbonite.autopickup.client.ClientSyncHandler;
+import com.lukarbonite.autopickup.core.Toggle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.util.text.Style;
@@ -59,6 +60,7 @@ public final class AutoPickupForgeClient {
         if (pendingDisconnect) {
             pendingDisconnect = false;
             ClientConfigManager.useDefault(); // Reverts to default
+            ClientSyncHandler.reset(); // Forget what the last server said
         }
 
         if (pendingSync && client.player != null) {
@@ -71,11 +73,11 @@ public final class AutoPickupForgeClient {
 
         while (KEY_TOGGLE_AUTOPICKUP_MASTER.isPressed()) {
             if (client.player == null) continue;
-            if (ClientConfigManager.allowMaster) {
-                ClientConfigManager.getProfile().master = !ClientConfigManager.getProfile().master;
+            if (ClientConfigManager.isAllowed(Toggle.MASTER)) {
+                ClientConfigManager.getProfile().set(Toggle.MASTER, !ClientConfigManager.isEnabled(Toggle.MASTER));
                 ClientConfigManager.save();
                 ClientNetworkManager.sendConfig();
-                client.player.sendStatusMessage(colored("AutoPickup Master Toggled: " + ClientConfigManager.isMaster(), TextFormatting.YELLOW), false);
+                client.player.sendStatusMessage(colored("AutoPickup Master Toggled: " + ClientConfigManager.isEnabled(Toggle.MASTER), TextFormatting.YELLOW), false);
             } else {
                 client.player.sendStatusMessage(colored("The server does not allow changing the AutoPickup Master preference.", TextFormatting.RED), false);
             }

@@ -43,7 +43,7 @@ public final class AutoPickupCommon {
             LOGGER.error("Failed to create AutoPickup config directory", e);
         }
 
-        AutoPickupConfig.getInstance().load();
+        AutoPickupConfig.reload();
         PlayerConfigs.load();
 
         LOGGER.info("Auto Pickup Mod initialized!");

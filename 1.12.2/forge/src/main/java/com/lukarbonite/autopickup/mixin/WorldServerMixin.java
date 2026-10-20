@@ -55,7 +55,7 @@ public abstract class WorldServerMixin {
         // Same-tick tiny-radius fallback (for mods that spawn items directly)
         if (owner == null) owner = AutoPickupSessions.findOwnerSameTickTight(spawnPos);
         // Anything else spawned synchronously during the player's own break
-        if (owner == null) owner = AutoPickupSessions.findOwner(spawnPos);
+        if (owner == null) owner = AutoPickupSessions.currentBreakOwner();
         // Right-click harvests
         if (owner == null) owner = AutoPickupSessions.findOwnerInUseContext(spawnPos);
 
@@ -76,12 +76,12 @@ public abstract class WorldServerMixin {
 
     // Primary:    findOwnerInDropContext (tight per-block scope, synchronous XP).
     // Secondary:  findOwnerByBreakPos (exact position of a recorded break, for deferred XP).
-    // Tertiary:   findOwner (anything spawned synchronously during the player's own break).
+    // Tertiary:   currentBreakOwner (anything spawned synchronously during the player's own break).
     private static void interceptExperience(EntityXPOrb orb, CallbackInfoReturnable<Boolean> cir) {
         Vec3d pos = new Vec3d(orb.posX, orb.posY, orb.posZ);
         EntityPlayer player = AutoPickupSessions.findOwnerInDropContext(pos);
         if (player == null) player = AutoPickupSessions.findOwnerByBreakPos(pos);
-        if (player == null) player = AutoPickupSessions.findOwner(pos);
+        if (player == null) player = AutoPickupSessions.currentBreakOwner();
         if (player == null) return;
 
         if (AutoPickupApi.isMasterEnabled(player) && AutoPickupApi.isBlockXpEnabled(player)) {

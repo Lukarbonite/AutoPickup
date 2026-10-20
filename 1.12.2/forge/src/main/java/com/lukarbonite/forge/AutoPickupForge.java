@@ -77,7 +77,7 @@ public class AutoPickupForge {
         ExperienceCache.onServerTick(FMLCommonHandler.instance().getMinecraftServerInstance());
         AutoPickupSessions.onServerTickEnd();
         MobDeathDrops.onServerTickEnd();
-        AutoPickupApi.clearBlockBreaker();
+        AutoPickupApi.resetBlockBreakers();
     }
 
     /**

@@ -46,3 +46,4 @@ libs/*
 /.claude/
 /ARCHITECTURE.md
 /.architectury-transformer/
+/dist/
