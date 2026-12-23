@@ -1,0 +1,51 @@
+// MC 26.4 — Fabric, unobfuscated (no remapping), Java 25
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'autopickup.mod'
+}
+
+version = "${mod_version}+${minecraft_version}"
+
+// Files identical in every 26.x version live once in shared/26+ (see ./gradlew driftCheck)
+autopickup.mod(loader: 'fabric', toolchain: 25, release: 25,
+        java: [':common', 'core', 'shared/26+', 'shared/26+/fabric', '..'],
+        resources: ['shared/26+', 'shared/26+/fabric', '..'])
+
+repositories {
+    mavenLocal()
+    maven { name = "Terraformers"; url = "https://maven.terraformersmc.com/" }
+    maven { name = "Xander Maven";  url = "https://maven.isxander.dev/releases" }
+}
+
+loom {
+    noIntermediateMappings()
+    mixin {
+        defaultRefmapName = "autopickup.refmap.json"
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+
+    // MC 26.4 is unobfuscated — use implementation, not modImplementation
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+
+    compileOnly "com.terraformersmc:modmenu:${modmenu_version}"
+    compileOnly "dev.isxander:yet-another-config-lib:${yacl_version}"
+
+    // TreeHarvester 9.x has no 26.4 build: the shared code for it compiles against its last one
+    compileOnly(files("${rootProject.projectDir}/libs/26.3/treeharvester-26.3.0-9.4.jar"))
+    compileOnly(files("${rootProject.projectDir}/libs/26.4.1/treeharvester-26.4.1-11.2.jar"))
+    compileOnly(files("${rootProject.projectDir}/libs/26.4.1/travelersbackpack-fabric-26.4.1-11.5.3.jar"))
+    compileOnly(files("${rootProject.projectDir}/libs/26.4.1/FallingTree-26.4.1-25.jar"))
+}
+
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand version: inputs.properties.version
+    }
+}
+

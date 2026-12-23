@@ -1,0 +1,55 @@
+// MC 26.4 — NeoForge, unobfuscated, Java 25
+plugins {
+    id 'net.neoforged.moddev' version "${neoforge_gradle_version}"
+    id 'autopickup.mod'
+}
+
+version = "${mod_version}+${minecraft_version}"
+
+// Files identical in every 26.x version live once in shared/26+ (see ./gradlew driftCheck)
+autopickup.mod(loader: 'neoforge', toolchain: 25, release: 25,
+        java: [':common', 'core', 'shared/26+', 'shared/26+/neoforge', '..'],
+        resources: ['shared/26+', 'shared/26+/neoforge', '..'])
+
+neoForge {
+    version = project.neoforge_version
+
+    runs {
+        client { client() }
+        server { server() }
+    }
+
+    mods {
+        "autopickup" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+repositories {
+    maven { name = "Xander Maven"; url = "https://maven.isxander.dev/releases" }
+}
+
+dependencies {
+    compileOnly "dev.isxander:yet-another-config-lib:${yacl_version}"
+
+    // TreeHarvester 9.x has no 26.4 build: the shared code for it compiles against its last one
+    compileOnly(files("${rootProject.projectDir}/libs/26.3/treeharvester-26.3.0-9.4.jar"))
+    compileOnly(files("${rootProject.projectDir}/libs/26.4.1/treeharvester-26.4.1-11.2.jar"))
+    compileOnly(files("${rootProject.projectDir}/libs/26.4.1/travelersbackpack-neoforge-26.4.1-11.5.2.jar"))
+    compileOnly(files("${rootProject.projectDir}/libs/26.4.1/FallingTree-26.4.1-25.jar"))
+}
+
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    var replaceProperties = [
+            version          : project.mod_version,
+            minecraft_version: project.minecraft_version,
+            neoforge_version : project.neoforge_version
+    ]
+    inputs.properties replaceProperties
+    filesMatching("META-INF/neoforge.mods.toml") {
+        expand replaceProperties
+    }
+}
+

@@ -74,3 +74,9 @@ include ':mc26_3-fabric'
 project(':mc26_3-fabric').projectDir   = file('26.3/fabric')
 include ':mc26_3-neoforge'
 project(':mc26_3-neoforge').projectDir = file('26.3/neoforge')
+
+// MC 26.4 and 26.4.1: Fabric + NeoForge, unobfuscated (no mappings needed), Java 25
+include ':mc26_4-fabric'
+project(':mc26_4-fabric').projectDir   = file('26.4/fabric')
+include ':mc26_4-neoforge'
+project(':mc26_4-neoforge').projectDir = file('26.4/neoforge')

@@ -13,7 +13,12 @@ autopickup.mod(loader: 'fabric', toolchain: 21, release: 21,
 repositories {
     mavenLocal()
     maven { name = "Terraformers"; url = "https://maven.terraformersmc.com/" }
-    maven { name = "Ladysnake";    url = "https://maven.ladysnake.org/releases" }
+    // Only for Cardinal Components: this server fails on YACL requests, which stops the whole build
+    maven {
+        name = "Ladysnake"
+        url = "https://maven.ladysnake.org/releases"
+        content { includeGroup "org.ladysnake.cardinal-components-api" }
+    }
     maven { name = "Xander Maven"; url = "https://maven.isxander.dev/releases" }
 }
 

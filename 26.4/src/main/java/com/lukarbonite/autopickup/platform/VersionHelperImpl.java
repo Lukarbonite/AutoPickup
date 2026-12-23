@@ -1,6 +1,18 @@
 package com.lukarbonite.autopickup.platform;
 
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.Entity;
@@ -20,6 +32,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 import java.util.Set;
+import java.util.function.Predicate;
 
 public class VersionHelperImpl implements VersionHelper {
 
@@ -63,6 +76,33 @@ public class VersionHelperImpl implements VersionHelper {
     @Override
     public void sendSuccess(CommandSourceStack source, Component message, boolean broadcastToOps) {
         source.sendSuccess(() -> message, broadcastToOps);
+    }
+
+    @Override
+    public SuggestionProvider<CommandSourceStack> suggest(Iterable<String> values) {
+        ServerOnlyCustomSuggestion suggestion = (server, context, builder) -> SuggestionContext.suggest(values, builder);
+        return suggestion.toBrigadier();
+    }
+
+    @Override
+    @SuppressWarnings("unchecked") // Each replacement parses to the same type as the one passed in
+    public <T> ArgumentType<T> argument(ArgumentType<T> type) {
+        ArgumentType<?> replacement = switch (type) {
+            case BoolArgumentType bool -> BooleanArgument.bool();
+            case IntegerArgumentType integer -> IntegerArgument.integer(integer.getMinimum(), integer.getMaximum());
+            case StringArgumentType string -> switch (string.getType()) {
+                case SINGLE_WORD -> StringArgument.word();
+                case QUOTABLE_PHRASE -> StringArgument.string();
+                case GREEDY_PHRASE -> StringArgument.greedyString();
+            };
+            default -> type;
+        };
+        return (ArgumentType<T>) replacement;
+    }
+
+    @Override
+    public Predicate<CommandSourceStack> operatorOnly(Predicate<CommandSourceStack> check) {
+        return Commands.hasPermission(CommandPermissionLevels.LEVEL_MODERATORS);
     }
 
     @Override

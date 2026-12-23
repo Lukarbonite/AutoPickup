@@ -1,6 +1,8 @@
 package com.lukarbonite.autopickup.platform;
 
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.Entity;
@@ -55,6 +57,11 @@ public class VersionHelperImpl implements VersionHelper {
     @Override
     public void sendSuccess(CommandSourceStack source, Component message, boolean broadcastToOps) {
         source.sendSuccess(() -> message, broadcastToOps);
+    }
+
+    @Override
+    public SuggestionProvider<CommandSourceStack> suggest(Iterable<String> values) {
+        return (context, builder) -> SharedSuggestionProvider.suggest(values, builder);
     }
 
     @Override

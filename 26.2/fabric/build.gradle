@@ -6,9 +6,10 @@ plugins {
 
 version = "${mod_version}+${minecraft_version}"
 
-// Files identical in 26.1, 26.2 and 26.3 live once in shared/26+ (see ./gradlew driftCheck)
+// Files identical in every 26.x version live once in shared/26+, and those 26.4 changed in
+// shared/26.1-26.3 (see ./gradlew driftCheck)
 autopickup.mod(loader: 'fabric', toolchain: 25, release: 25,
-        java: [':common', 'core', 'shared/26+', 'shared/26+/fabric', '..'],
+        java: [':common', 'core', 'shared/26+', 'shared/26+/fabric', 'shared/26.1-26.3', '..'],
         resources: ['shared/26+', 'shared/26+/fabric', '..'])
 
 repositories {

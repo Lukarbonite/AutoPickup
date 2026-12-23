@@ -9,7 +9,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.lukarbonite.autopickup.core.CommandLogic;
 import com.lukarbonite.autopickup.platform.VersionHelper;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.CommandSourceStack;
@@ -29,10 +28,10 @@ public class AutoPickupCommand {
         dispatcher.register(Commands.literal("autopickup")
                 .executes(AutoPickupCommand::showServerStatus)
                 .then(Commands.literal("global")
-                        .requires(AutoPickupCommand::checkPermission)
-                        .then(Commands.argument("key", StringArgumentType.word())
-                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(CommandLogic.GLOBAL_KEYS, b))
-                                .then(Commands.argument("value", BoolArgumentType.bool())
+                        .requires(VH.operatorOnly(AutoPickupCommand::checkPermission))
+                        .then(Commands.argument("key", VH.argument(StringArgumentType.word()))
+                                .suggests(VH.suggest(CommandLogic.GLOBAL_KEYS))
+                                .then(Commands.argument("value", VH.argument(BoolArgumentType.bool()))
                                         .executes(ctx -> setGlobal(ctx, false))
                                         .then(Commands.literal("silent")
                                                 .executes(ctx -> setGlobal(ctx, true)))
@@ -41,10 +40,10 @@ public class AutoPickupCommand {
                 )
                 .then(Commands.literal("setPlayerConfig")
                         .then(Commands.argument("target", EntityArgument.players())
-                                .then(Commands.argument("key", StringArgumentType.word())
-                                        .suggests((ctx, b) -> SharedSuggestionProvider.suggest(CommandLogic.PLAYER_KEY_SUGGESTIONS, b))
-                                        .then(Commands.argument("value", StringArgumentType.word())
-                                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(CommandLogic.OVERRIDE_VALUES, b))
+                                .then(Commands.argument("key", VH.argument(StringArgumentType.word()))
+                                        .suggests(VH.suggest(CommandLogic.PLAYER_KEY_SUGGESTIONS))
+                                        .then(Commands.argument("value", VH.argument(StringArgumentType.word()))
+                                                .suggests(VH.suggest(CommandLogic.OVERRIDE_VALUES))
                                                 .executes(ctx -> executeSetPlayerConfig(ctx, false))
                                                 .then(Commands.literal("silent")
                                                         .executes(ctx -> executeSetPlayerConfig(ctx, true)))
@@ -53,8 +52,8 @@ public class AutoPickupCommand {
                         )
                 )
                 .then(Commands.literal("query_player")
-                        .requires(AutoPickupCommand::checkPermission)
-                        .then(Commands.argument("targetName", StringArgumentType.string())
+                        .requires(VH.operatorOnly(AutoPickupCommand::checkPermission))
+                        .then(Commands.argument("targetName", VH.argument(StringArgumentType.string()))
                                 .executes(AutoPickupCommand::executeQueryPlayer))
                 )
                 .then(Commands.literal("check_perm")
@@ -76,7 +75,7 @@ public class AutoPickupCommand {
         );
 
         dispatcher.register(Commands.literal("ap_config_sync")
-                .then(Commands.argument("mask", IntegerArgumentType.integer())
+                .then(Commands.argument("mask", VH.argument(IntegerArgumentType.integer()))
                         .executes(AutoPickupCommand::executeSync))
         );
     }

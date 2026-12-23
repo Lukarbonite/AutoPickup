@@ -13,7 +13,6 @@ autopickup.mod(loader: 'fabric', toolchain: 21, release: 17,
 repositories {
     mavenLocal()
     maven { name = "Terraformers"; url = "https://maven.terraformersmc.com/" }
-    maven { name = "Ladysnake";    url = "https://maven.ladysnake.org/releases" }
     maven { name = "Xander Maven"; url = "https://maven.isxander.dev/releases" }
 }
 

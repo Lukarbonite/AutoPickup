@@ -1,5 +1,7 @@
 package com.lukarbonite.autopickup.platform;
 
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -17,6 +19,7 @@ import net.minecraft.world.level.Level;
 import java.util.Iterator;
 import java.util.ServiceLoader;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Per-Minecraft-version API differences that common code cannot express directly.
@@ -49,6 +52,19 @@ public interface VersionHelper {
 
     /** Sends feedback to a command source; from 1.20 {@code sendSuccess} takes a supplier. */
     void sendSuccess(CommandSourceStack source, Component message, boolean broadcastToOps);
+
+    /** Suggests fixed values for a command argument: {@code SharedSuggestionProvider} up to 26.3. */
+    SuggestionProvider<CommandSourceStack> suggest(Iterable<String> values);
+
+    /** The argument type to register for a Brigadier one: from 26.4 commands only accept Minecraft's own types. */
+    default <T> ArgumentType<T> argument(ArgumentType<T> type) {
+        return type;
+    }
+
+    /** The requirement for operator-only commands: from 26.4 this must be Minecraft's own permission type. */
+    default Predicate<CommandSourceStack> operatorOnly(Predicate<CommandSourceStack> check) {
+        return check;
+    }
 
     /** An entity's scoreboard tags: {@code getTags()} up to 1.21.11, {@code entityTags()} from 26.1. */
     Set<String> entityTags(Entity entity);

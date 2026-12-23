@@ -43,7 +43,7 @@ jobs:
           path: libs
           key: compat-libs-${{ hashFiles('gradle/compat-libs.json') }}
       - name: build
-        # Every version module (all 16 jars) plus the core tests. Optional-mod jars the cache did not have
+        # Every version module (all 18 jars) plus the core tests. Optional-mod jars the cache did not have
         # are fetched and SHA-1 checked before any project is configured (gradle/compat-libs.gradle).
         # --continue keeps going past a failing version, so one run reports them all.
         run: ./gradlew build --continue $GRADLE_TOOLCHAINS
