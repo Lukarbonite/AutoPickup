@@ -8,11 +8,11 @@
   ],
   "libs": [
     {
-      "path": "libs/1.20.1/FallingTree-1.20.1-4.3.4.jar",
-      "sha1": "617b79628fca3968979c1cc5f42edda882a55adb",
-      "size": 420181,
-      "url": "https://cdn.modrinth.com/data/Fb4jn8m6/versions/NrtzFkZE/FallingTree-1.20.1-4.3.4.jar",
-      "source": "modrinth:Fb4jn8m6/NrtzFkZE"
+      "path": "libs/1.20.1/FallingTree-1.20.1-4.3.6.jar",
+      "sha1": "0d02a649a1a7713ae5d88a4408e3f389d40a6031",
+      "size": 401913,
+      "url": "https://cdn.modrinth.com/data/Fb4jn8m6/versions/SLGqTNx5/FallingTree-1.20.1-4.3.6.jar",
+      "source": "modrinth:Fb4jn8m6/SLGqTNx5"
     },
     {
       "path": "libs/1.20.1/Veinminer-2.0.7.jar",
@@ -50,11 +50,11 @@
       "source": "modrinth:i2kUe4lq/om4AFhqW"
     },
     {
-      "path": "libs/1.20.1/pandalib-fabric-1.20.1-0.6.1.jar",
-      "sha1": "e1170d57e3aa07f7aa948aee18cb03877b414704",
-      "size": 7950686,
-      "url": "https://cdn.modrinth.com/data/mEEGbEIu/versions/MH98GMaH/pandalib-fabric-1.20.1-0.6.1.jar",
-      "source": "modrinth:mEEGbEIu/MH98GMaH"
+      "path": "libs/1.20.1/pandalib-fabric-1.20.1-0.6.2.jar",
+      "sha1": "4688da30901b38334f7e1cbc472bd09e38ea9897",
+      "size": 7951065,
+      "url": "https://cdn.modrinth.com/data/mEEGbEIu/versions/fik3rI85/pandalib-fabric-1.20.1-0.6.2.jar",
+      "source": "modrinth:mEEGbEIu/fik3rI85"
     },
     {
       "path": "libs/1.20.1/pandalib-forge-mc1.20-0.5.2-SNAPSHOT.jar",
@@ -64,25 +64,25 @@
       "source": "modrinth:mEEGbEIu/W9C2CFxo"
     },
     {
-      "path": "libs/1.20.1/travelersbackpack-fabric-1.20.1-9.1.52.jar",
-      "sha1": "3e65d00879f1eae1574beea38f75d997e6d3d472",
-      "size": 1490029,
-      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/q2caASeP/travelersbackpack-fabric-1.20.1-9.1.52.jar",
-      "source": "modrinth:rlloIFEV/q2caASeP"
+      "path": "libs/1.20.1/travelersbackpack-fabric-1.20.1-9.1.58.jar",
+      "sha1": "d3b92454ca4cdea6d04b6ee595d5a1582d46a1f8",
+      "size": 1593992,
+      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/3asBYxI1/travelersbackpack-fabric-1.20.1-9.1.58.jar",
+      "source": "modrinth:rlloIFEV/3asBYxI1"
     },
     {
-      "path": "libs/1.20.1/travelersbackpack-forge-1.20.1-9.1.54.jar",
-      "sha1": "acf519ff6e5baace48862870374d5a6af90855ff",
-      "size": 1406791,
-      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/uEKiccam/travelersbackpack-forge-1.20.1-9.1.54.jar",
-      "source": "modrinth:rlloIFEV/uEKiccam"
+      "path": "libs/1.20.1/travelersbackpack-forge-1.20.1-9.1.61.jar",
+      "sha1": "53c3e4dc398af6c59892d374db29b87f7e01e41b",
+      "size": 1490708,
+      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/GqbjKYf6/travelersbackpack-forge-1.20.1-9.1.61.jar",
+      "source": "modrinth:rlloIFEV/GqbjKYf6"
     },
     {
-      "path": "libs/1.20.1/treeharvester-1.20.1-10.3.jar",
-      "sha1": "d2dc3fe2d368af3635ac3a4cedf7d232220ffeff",
-      "size": 108598,
-      "url": "https://cdn.modrinth.com/data/abooMhox/versions/uh8bplmG/treeharvester-1.20.1-10.3.jar",
-      "source": "modrinth:abooMhox/uh8bplmG"
+      "path": "libs/1.20.1/treeharvester-1.20.1-11.2.jar",
+      "sha1": "56cf504e360be75bbb866320f49375b117207c61",
+      "size": 115509,
+      "url": "https://cdn.modrinth.com/data/abooMhox/versions/rJHZxbWe/treeharvester-1.20.1-11.2.jar",
+      "source": "modrinth:abooMhox/rJHZxbWe"
     },
     {
       "path": "libs/1.20.1/treeharvester-1.20.1-9.1.jar",
@@ -113,25 +113,25 @@
       "source": "modrinth:i2kUe4lq/26ZXBAbi"
     },
     {
-      "path": "libs/1.21.0-1/pandalib-fabric-1.21.1-0.6.0.jar",
-      "sha1": "90094c88bf8e4ae6449797237df77731d58d75ad",
-      "size": 7901744,
-      "url": "https://cdn.modrinth.com/data/mEEGbEIu/versions/w1gK2R6Y/pandalib-fabric-1.21.1-0.6.0.jar",
-      "source": "modrinth:mEEGbEIu/w1gK2R6Y"
+      "path": "libs/1.21.0-1/pandalib-fabric-1.21.1-0.6.2.jar",
+      "sha1": "1ac475c416547bc4f7116cf36402f228ae763113",
+      "size": 7931175,
+      "url": "https://cdn.modrinth.com/data/mEEGbEIu/versions/DvaAwfil/pandalib-fabric-1.21.1-0.6.2.jar",
+      "source": "modrinth:mEEGbEIu/DvaAwfil"
     },
     {
-      "path": "libs/1.21.0-1/pandalib-neoforge-1.21.1-0.6.0.jar",
-      "sha1": "af13ba0a3e417e4218a57c835d184ad5c331c1c2",
-      "size": 7903071,
-      "url": "https://cdn.modrinth.com/data/mEEGbEIu/versions/RyUlB24m/pandalib-neoforge-1.21.1-0.6.0.jar",
-      "source": "modrinth:mEEGbEIu/RyUlB24m"
+      "path": "libs/1.21.0-1/pandalib-neoforge-1.21.1-0.6.2.jar",
+      "sha1": "0d93a27bcb4ee06be500c333d7232e1d1fe02706",
+      "size": 7904509,
+      "url": "https://cdn.modrinth.com/data/mEEGbEIu/versions/XcO6cQIb/pandalib-neoforge-1.21.1-0.6.2.jar",
+      "source": "modrinth:mEEGbEIu/XcO6cQIb"
     },
     {
-      "path": "libs/1.21.0-1/travelersbackpack-fabric-1.21.1-10.1.19.jar",
-      "sha1": "a98ca6f583de0532345f51ca8b1fc722b4c51ef5",
-      "size": 1301210,
-      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/Mse7s79Y/travelersbackpack-fabric-1.21.1-10.1.19.jar",
-      "source": "modrinth:rlloIFEV/Mse7s79Y"
+      "path": "libs/1.21.0-1/travelersbackpack-fabric-1.21.1-10.1.41.jar",
+      "sha1": "900079fd2c7fd9537315c099d5c5a8283055a992",
+      "size": 1590588,
+      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/BqIKn7m0/travelersbackpack-fabric-1.21.1-10.1.41.jar",
+      "source": "modrinth:rlloIFEV/BqIKn7m0"
     },
     {
       "path": "libs/1.21.0-1/travelersbackpack-forge-1.21.1-10.1.11.jar",
@@ -141,18 +141,18 @@
       "source": "modrinth:rlloIFEV/kLgyf2r3"
     },
     {
-      "path": "libs/1.21.0-1/travelersbackpack-neoforge-1.21.1-10.1.23.jar",
-      "sha1": "45e3c59a2c93c43c53bc9154f9913da514d14a96",
-      "size": 1242753,
-      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/41RS1Evh/travelersbackpack-neoforge-1.21.1-10.1.23.jar",
-      "source": "modrinth:rlloIFEV/41RS1Evh"
+      "path": "libs/1.21.0-1/travelersbackpack-neoforge-1.21.1-10.1.43.jar",
+      "sha1": "93fa6a83da1a92786498528e0d87a57ecd084c9b",
+      "size": 1496493,
+      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/AhoYalvq/travelersbackpack-neoforge-1.21.1-10.1.43.jar",
+      "source": "modrinth:rlloIFEV/AhoYalvq"
     },
     {
-      "path": "libs/1.21.0-1/treeharvester-1.21.1-10.3.jar",
-      "sha1": "ac7aa7d6aaa138505e583f8f52f52516aa2cd66e",
-      "size": 156430,
-      "url": "https://cdn.modrinth.com/data/abooMhox/versions/ejhqrWH2/treeharvester-1.21.1-10.3.jar",
-      "source": "modrinth:abooMhox/ejhqrWH2"
+      "path": "libs/1.21.0-1/treeharvester-1.21.1-11.2.jar",
+      "sha1": "1deb2aa4cf29962dc08c3b058b42991e2f2b8a11",
+      "size": 167973,
+      "url": "https://cdn.modrinth.com/data/abooMhox/versions/KArMrypC/treeharvester-1.21.1-11.2.jar",
+      "source": "modrinth:abooMhox/KArMrypC"
     },
     {
       "path": "libs/1.21.0-1/treeharvester-1.21.1-9.1.jar",
@@ -162,18 +162,18 @@
       "source": "modrinth:abooMhox/OtzwmSlR"
     },
     {
-      "path": "libs/1.21.0-1/veinminer-fabric-2.10.3+1.21.1.jar",
-      "sha1": "c849a9939d64938d5c3c0006e7554319ea3c9c16",
-      "size": 616051,
-      "url": "https://cdn.modrinth.com/data/OhduvhIc/versions/w8UcFzN6/veinminer-fabric-2.10.3%2B1.21.1.jar",
-      "source": "modrinth:OhduvhIc/w8UcFzN6"
+      "path": "libs/1.21.0-1/veinminer-fabric-2.14.1+1.21.1.jar",
+      "sha1": "494c3be5564ae7f147fd97ffcc06df248f469887",
+      "size": 1300728,
+      "url": "https://cdn.modrinth.com/data/OhduvhIc/versions/54SOuTss/veinminer-fabric-2.14.1%2B1.21.1.jar",
+      "source": "modrinth:OhduvhIc/54SOuTss"
     },
     {
-      "path": "libs/1.21.0-1/veinminer-neoforge-2.10.1+1.21.1.jar",
-      "sha1": "2ac8f14286455fff2f28d1296c036be6751d642a",
-      "size": 589150,
-      "url": "https://cdn.modrinth.com/data/OhduvhIc/versions/zeUreJUo/veinminer-neoforge-2.10.1%2B1.21.1.jar",
-      "source": "modrinth:OhduvhIc/zeUreJUo"
+      "path": "libs/1.21.0-1/veinminer-neoforge-2.14.1+1.21.1.jar",
+      "sha1": "1d61424b673a49ab178b63309fc563b1ba100f9e",
+      "size": 1258412,
+      "url": "https://cdn.modrinth.com/data/OhduvhIc/versions/hVrwHlYt/veinminer-neoforge-2.14.1%2B1.21.1.jar",
+      "source": "modrinth:OhduvhIc/hVrwHlYt"
     },
     {
       "path": "libs/1.21.9-11/FallingTree-1.21.11-1.21.11.3.jar",
@@ -197,32 +197,32 @@
       "source": "modrinth:i2kUe4lq/JNPa3B0u"
     },
     {
-      "path": "libs/1.21.9-11/pandalib-fabric-1.21.11-0.6.0.jar",
-      "sha1": "7591a0635554f56254fafd5dd3505e4b7ef34bed",
-      "size": 7901473,
-      "url": "https://cdn.modrinth.com/data/mEEGbEIu/versions/iK6CZFUx/pandalib-fabric-1.21.11-0.6.0.jar",
-      "source": "modrinth:mEEGbEIu/iK6CZFUx"
+      "path": "libs/1.21.9-11/pandalib-fabric-1.21.11-0.6.2.jar",
+      "sha1": "0039270e291ecad6bcdeeb5a8a399a022e4eced4",
+      "size": 7930916,
+      "url": "https://cdn.modrinth.com/data/mEEGbEIu/versions/ALYCRo2U/pandalib-fabric-1.21.11-0.6.2.jar",
+      "source": "modrinth:mEEGbEIu/ALYCRo2U"
     },
     {
-      "path": "libs/1.21.9-11/pandalib-neoforge-1.21.11-0.6.0.jar",
-      "sha1": "290bd2e38c5ab8bbfa658345f2af2ab6ed77a510",
-      "size": 7904365,
-      "url": "https://cdn.modrinth.com/data/mEEGbEIu/versions/VRFGJUE7/pandalib-neoforge-1.21.11-0.6.0.jar",
-      "source": "modrinth:mEEGbEIu/VRFGJUE7"
+      "path": "libs/1.21.9-11/pandalib-neoforge-1.21.11-0.6.2.jar",
+      "sha1": "ab87b1e90c48ed532c3e532e9ed4ad7d1eeb56f0",
+      "size": 7905853,
+      "url": "https://cdn.modrinth.com/data/mEEGbEIu/versions/lsFVKxPE/pandalib-neoforge-1.21.11-0.6.2.jar",
+      "source": "modrinth:mEEGbEIu/lsFVKxPE"
     },
     {
-      "path": "libs/1.21.9-11/travelersbackpack-fabric-1.21.11-10.11.9.jar",
-      "sha1": "fb2d5a2fd919ee127d9a170e3e85f798edb852a5",
-      "size": 1573637,
-      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/XbEGJQSG/travelersbackpack-fabric-1.21.11-10.11.9.jar",
-      "source": "modrinth:rlloIFEV/XbEGJQSG"
+      "path": "libs/1.21.9-11/travelersbackpack-fabric-1.21.11-10.11.12.jar",
+      "sha1": "637b437ef39801b6a9b82a7f70a0e7c0d89c38ba",
+      "size": 1620375,
+      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/YQ2jBwbk/travelersbackpack-fabric-1.21.11-10.11.12.jar",
+      "source": "modrinth:rlloIFEV/YQ2jBwbk"
     },
     {
-      "path": "libs/1.21.9-11/travelersbackpack-neoforge-1.21.11-10.11.5.jar",
-      "sha1": "898dc0568abc2dda7948ed1113bebdf4b56eec1f",
-      "size": 1396638,
-      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/cKvhxqWf/travelersbackpack-neoforge-1.21.11-10.11.5.jar",
-      "source": "modrinth:rlloIFEV/cKvhxqWf"
+      "path": "libs/1.21.9-11/travelersbackpack-neoforge-1.21.11-10.11.8.jar",
+      "sha1": "d04c74bbe469f0b4f9d161c4d78e99fbaa5408de",
+      "size": 1491714,
+      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/456c47fG/travelersbackpack-neoforge-1.21.11-10.11.8.jar",
+      "source": "modrinth:rlloIFEV/456c47fG"
     },
     {
       "path": "libs/1.21.9-11/treeharvester-1.21.11-9.3.jar",
@@ -232,39 +232,39 @@
       "source": "modrinth:abooMhox/8mfyGsIg"
     },
     {
-      "path": "libs/1.21.9-11/veinminer-fabric-2.10.1+1.21.11.jar",
-      "sha1": "e48ae364bff6f4539cc6a8eb6e1a50d362504812",
-      "size": 618362,
-      "url": "https://cdn.modrinth.com/data/OhduvhIc/versions/YzD8u1e0/veinminer-fabric-2.10.1%2B1.21.11.jar",
-      "source": "modrinth:OhduvhIc/YzD8u1e0"
+      "path": "libs/1.21.9-11/veinminer-fabric-2.14.1+1.21.11.jar",
+      "sha1": "065ec03b3d4e91945455b417a6c94e3231fde58c",
+      "size": 1290800,
+      "url": "https://cdn.modrinth.com/data/OhduvhIc/versions/jTdTY2wI/veinminer-fabric-2.14.1%2B1.21.11.jar",
+      "source": "modrinth:OhduvhIc/jTdTY2wI"
     },
     {
-      "path": "libs/1.21.9-11/veinminer-neoforge-2.10.1+1.21.11.jar",
-      "sha1": "6c30abbdbd492cd6bbb9dea91bf0136746eff049",
-      "size": 589223,
-      "url": "https://cdn.modrinth.com/data/OhduvhIc/versions/jsTSIKdk/veinminer-neoforge-2.10.1%2B1.21.11.jar",
-      "source": "modrinth:OhduvhIc/jsTSIKdk"
+      "path": "libs/1.21.9-11/veinminer-neoforge-2.14.1+1.21.11.jar",
+      "sha1": "0e244600b6b7025ae7f07c89f5468138d9b64c13",
+      "size": 1246067,
+      "url": "https://cdn.modrinth.com/data/OhduvhIc/versions/9bNCQXWw/veinminer-neoforge-2.14.1%2B1.21.11.jar",
+      "source": "modrinth:OhduvhIc/9bNCQXWw"
     },
     {
       "path": "libs/26.1.2/FallingTree-26.1.2-25.jar",
-      "sha1": "d16ce52495ec2aec54f4f2472e5a657a416af422",
-      "size": 493215,
-      "url": "https://cdn.modrinth.com/data/Fb4jn8m6/versions/YpsBfAWL/FallingTree-26.1.2-25.jar",
-      "source": "modrinth:Fb4jn8m6/YpsBfAWL"
+      "sha1": "6f5987a6bc806e6910b1da6d7a7f9b8bdfb4aa23",
+      "size": 493178,
+      "url": "https://cdn.modrinth.com/data/Fb4jn8m6/versions/87iHk1lF/FallingTree-26.1.2-25.jar",
+      "source": "modrinth:Fb4jn8m6/87iHk1lF"
     },
     {
-      "path": "libs/26.1.2/travelersbackpack-fabric-26.1.2-11.2.6.jar",
-      "sha1": "4ac5a12dde8b88c2bad3cd38f9af0281f0d7e032",
-      "size": 1483574,
-      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/Q6rEigkb/travelersbackpack-fabric-26.1.2-11.2.6.jar",
-      "source": "modrinth:rlloIFEV/Q6rEigkb"
+      "path": "libs/26.1.2/travelersbackpack-fabric-26.1.2-11.2.16.jar",
+      "sha1": "fb5df413b2969e6fea5ed292db1460b17c64ea32",
+      "size": 1588787,
+      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/ffEtyna2/travelersbackpack-fabric-26.1.2-11.2.16.jar",
+      "source": "modrinth:rlloIFEV/ffEtyna2"
     },
     {
-      "path": "libs/26.1.2/travelersbackpack-neoforge-26.1.2-11.2.4.jar",
-      "sha1": "d58bbc15bea310ea45cf7ff58edd23a7075b2136",
-      "size": 1452660,
-      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/cFO3tKEx/travelersbackpack-neoforge-26.1.2-11.2.4.jar",
-      "source": "modrinth:rlloIFEV/cFO3tKEx"
+      "path": "libs/26.1.2/travelersbackpack-neoforge-26.1.2-11.2.14.jar",
+      "sha1": "28723ebc038e963a43444c3eca0f4f3714d5b27c",
+      "size": 1539358,
+      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/IRQ31PvT/travelersbackpack-neoforge-26.1.2-11.2.14.jar",
+      "source": "modrinth:rlloIFEV/IRQ31PvT"
     },
     {
       "path": "libs/26.1.2/treeharvester-26.1.2-9.4.jar",
@@ -272,6 +272,13 @@
       "size": 123337,
       "url": "https://cdn.modrinth.com/data/abooMhox/versions/PIkMhpKe/treeharvester-26.1.2-9.4.jar",
       "source": "modrinth:abooMhox/PIkMhpKe"
+    },
+    {
+      "path": "libs/26.1.2/treeharvester-26.1.2-11.2.jar",
+      "sha1": "763c865a9e0a702781d634055d3c8d5fd5809e7a",
+      "size": 169752,
+      "url": "https://cdn.modrinth.com/data/abooMhox/versions/wnmUaHjU/treeharvester-26.1.2-11.2.jar",
+      "source": "modrinth:abooMhox/wnmUaHjU"
     },
     {
       "path": "libs/26.1.2/veinminer-common-2.10.3.jar",
@@ -297,24 +304,24 @@
     },
     {
       "path": "libs/26.2/FallingTree-26.2-25.jar",
-      "sha1": "3e21981b82df14f1cdff2c5b056ddb2c7efddf67",
-      "size": 493216,
-      "url": "https://cdn.modrinth.com/data/Fb4jn8m6/versions/nNFPkkaX/FallingTree-26.2-25.jar",
-      "source": "modrinth:Fb4jn8m6/nNFPkkaX"
+      "sha1": "9f583b0c57b964b2da6381fcec34ba124b65f509",
+      "size": 493177,
+      "url": "https://cdn.modrinth.com/data/Fb4jn8m6/versions/6wMhF5Oq/FallingTree-26.2-25.jar",
+      "source": "modrinth:Fb4jn8m6/6wMhF5Oq"
     },
     {
-      "path": "libs/26.2/travelersbackpack-fabric-26.2-11.3.2.jar",
-      "sha1": "835f412743f0dd72459abbaa38a96acb5695c5b1",
-      "size": 1499083,
-      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/jp51VM8M/travelersbackpack-fabric-26.2-11.3.2.jar",
-      "source": "modrinth:rlloIFEV/jp51VM8M"
+      "path": "libs/26.2/travelersbackpack-fabric-26.2-11.3.4.jar",
+      "sha1": "cacc542d89b8c26f6747bc3b0debf96c5c4cdf2a",
+      "size": 1525211,
+      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/PagAM0A0/travelersbackpack-fabric-26.2-11.3.4.jar",
+      "source": "modrinth:rlloIFEV/PagAM0A0"
     },
     {
-      "path": "libs/26.2/travelersbackpack-neoforge-26.2-11.3.3.jar",
-      "sha1": "4b46c6f586b915868493ef640b9234a353e096ac",
-      "size": 1457022,
-      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/wxBR2pcr/travelersbackpack-neoforge-26.2-11.3.3.jar",
-      "source": "modrinth:rlloIFEV/wxBR2pcr"
+      "path": "libs/26.2/travelersbackpack-neoforge-26.2-11.3.5.jar",
+      "sha1": "f0903ed3cae5a51114f31814418c541e3aee6100",
+      "size": 1475202,
+      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/wUABrDVo/travelersbackpack-neoforge-26.2-11.3.5.jar",
+      "source": "modrinth:rlloIFEV/wUABrDVo"
     },
     {
       "path": "libs/26.2/treeharvester-26.2.0-10.3.jar",
@@ -332,31 +339,31 @@
     },
     {
       "path": "libs/26.3/FallingTree-26.3-25.jar",
-      "sha1": "1cb9db58c92a3d00409ac81e0007c4b327d1aa3d",
-      "size": 441911,
-      "url": "https://cdn.modrinth.com/data/Fb4jn8m6/versions/t8SGwbWX/FallingTree-26.3-25.jar",
-      "source": "modrinth:Fb4jn8m6/t8SGwbWX"
+      "sha1": "11bcce6062aff1880db3caab87db9b778907dca5",
+      "size": 493854,
+      "url": "https://cdn.modrinth.com/data/Fb4jn8m6/versions/8f8067Sq/FallingTree-26.3-25.jar",
+      "source": "modrinth:Fb4jn8m6/8f8067Sq"
     },
     {
-      "path": "libs/26.3/travelersbackpack-fabric-26.2-11.3.2.jar",
-      "sha1": "835f412743f0dd72459abbaa38a96acb5695c5b1",
-      "size": 1499083,
-      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/jp51VM8M/travelersbackpack-fabric-26.2-11.3.2.jar",
-      "source": "modrinth:rlloIFEV/jp51VM8M"
+      "path": "libs/26.3/travelersbackpack-fabric-26.3-11.4.8.jar",
+      "sha1": "826073c118e759c1976a6f9cad45b3cc4af911da",
+      "size": 1587975,
+      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/3Paj7hsT/travelersbackpack-fabric-26.3-11.4.8.jar",
+      "source": "modrinth:rlloIFEV/3Paj7hsT"
     },
     {
-      "path": "libs/26.3/travelersbackpack-neoforge-26.2-11.3.3.jar",
-      "sha1": "4b46c6f586b915868493ef640b9234a353e096ac",
-      "size": 1457022,
-      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/wxBR2pcr/travelersbackpack-neoforge-26.2-11.3.3.jar",
-      "source": "modrinth:rlloIFEV/wxBR2pcr"
+      "path": "libs/26.3/travelersbackpack-neoforge-26.3-11.4.9.jar",
+      "sha1": "aa5762eafdfe6153b9cf8e42157889f8205be90e",
+      "size": 1543939,
+      "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/DUXGd7ls/travelersbackpack-neoforge-26.3-11.4.9.jar",
+      "source": "modrinth:rlloIFEV/DUXGd7ls"
     },
     {
-      "path": "libs/26.3/treeharvester-26.3.0-10.3.jar",
-      "sha1": "8a2ebb77d43ab31127a375815a5e1e6fea28ce47",
-      "size": 158451,
-      "url": "https://cdn.modrinth.com/data/abooMhox/versions/Aem5iZWT/treeharvester-26.3.0-10.3.jar",
-      "source": "modrinth:abooMhox/Aem5iZWT"
+      "path": "libs/26.3/treeharvester-26.3.0-11.2.jar",
+      "sha1": "b1e2e0c417aac09226fffd0d412b2e292b4a6de6",
+      "size": 169895,
+      "url": "https://cdn.modrinth.com/data/abooMhox/versions/zSXUPe6o/treeharvester-26.3.0-11.2.jar",
+      "source": "modrinth:abooMhox/zSXUPe6o"
     },
     {
       "path": "libs/26.3/treeharvester-26.3.0-9.4.jar",

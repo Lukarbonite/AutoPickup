@@ -1,5 +1,6 @@
 package com.lukarbonite.autopickup.mixin.compat.fallingtree;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import com.lukarbonite.autopickup.AutoPickupApi;
 import com.lukarbonite.autopickup.AutoPickupSessions;
 import com.lukarbonite.autopickup.compat.fallingtree.FallingTreeLeafTracker;
@@ -20,9 +21,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = {InstantaneousTreeBreakingHandler.class, FallingAnimationTreeBreakingHandler.class, ShiftDownTreeBreakingHandler.class}, remap = false)
 public class TreeBreakingHandlerMixin {
 
+    // Arguments are looked up by type: FallingTree 26.3 dropped the leading boolean older versions pass.
     @Inject(method = "breakTree", at = @At("HEAD"), remap = false)
-    private void onHead(boolean canHarvestBlock, IPlayer iPlayer, Tree tree,
-                        CallbackInfoReturnable<IBreakAttemptResult> cir) {
+    private void onHead(CallbackInfoReturnable<IBreakAttemptResult> cir,
+                        @Local(argsOnly = true) IPlayer iPlayer, @Local(argsOnly = true) Tree tree) {
         Player player = (Player) iPlayer.getRaw();
         AutoPickupApi.setBlockBreaker(player);
         AutoPickupSessions.begin(player);
@@ -33,8 +35,7 @@ public class TreeBreakingHandlerMixin {
     }
 
     @Inject(method = "breakTree", at = @At("RETURN"), remap = false)
-    private void onReturn(boolean canHarvestBlock, IPlayer iPlayer, Tree tree,
-                          CallbackInfoReturnable<IBreakAttemptResult> cir) {
+    private void onReturn(CallbackInfoReturnable<IBreakAttemptResult> cir) {
         AutoPickupApi.clearBlockBreaker();
     }
 }

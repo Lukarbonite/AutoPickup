@@ -16,10 +16,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+// VeinMiner 2.12.1 removed destroyBlock and breaks blocks as the player, which needs no hook here.
 @Mixin(value = VeinMinerEvent.class, remap = false)
 public abstract class VeinMinerEventMixin {
 
     @Inject(
+            require = 0,
             method = "destroyBlock",
             at = @At("HEAD")
     )
@@ -39,6 +41,7 @@ public abstract class VeinMinerEventMixin {
     }
 
     @Inject(
+            require = 0,
             method = "destroyBlock",
             at = @At("RETURN")
     )

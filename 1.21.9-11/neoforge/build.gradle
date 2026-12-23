@@ -32,11 +32,11 @@ repositories {
 dependencies {
     compileOnly "dev.isxander:yet-another-config-lib:${yacl_neoforge_version}"
 
-    compileOnly(files("${rootProject.projectDir}/libs/1.21.9-11/veinminer-neoforge-2.10.1+1.21.11.jar"))
+    compileOnly(files("${rootProject.projectDir}/libs/1.21.9-11/veinminer-neoforge-2.14.1+1.21.11.jar"))
     compileOnly(files("${rootProject.projectDir}/libs/1.21.9-11/treeharvester-1.21.11-9.3.jar"))
-    compileOnly(files("${rootProject.projectDir}/libs/1.21.9-11/travelersbackpack-neoforge-1.21.11-10.11.5.jar"))
+    compileOnly(files("${rootProject.projectDir}/libs/1.21.9-11/travelersbackpack-neoforge-1.21.11-10.11.8.jar"))
     compileOnly(files("${rootProject.projectDir}/libs/1.21.9-11/fallingtrees-neoforge-1.21.11-0.14.0.jar"))
-    compileOnly(files("${rootProject.projectDir}/libs/1.21.9-11/pandalib-neoforge-1.21.11-0.6.0.jar"))
+    compileOnly(files("${rootProject.projectDir}/libs/1.21.9-11/pandalib-neoforge-1.21.11-0.6.2.jar"))
     compileOnly(files("${rootProject.projectDir}/libs/1.21.9-11/FallingTree-1.21.11-1.21.11.3.jar"))
 }
 

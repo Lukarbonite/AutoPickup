@@ -35,8 +35,8 @@ dependencies {
     compileOnly "dev.isxander:yet-another-config-lib:${yacl_version}"
 
     compileOnly(files("${rootProject.projectDir}/libs/26.3/treeharvester-26.3.0-9.4.jar"))
-    compileOnly(files("${rootProject.projectDir}/libs/26.3/treeharvester-26.3.0-10.3.jar"))
-    compileOnly(files("${rootProject.projectDir}/libs/26.3/travelersbackpack-fabric-26.2-11.3.2.jar"))
+    compileOnly(files("${rootProject.projectDir}/libs/26.3/treeharvester-26.3.0-11.2.jar"))
+    compileOnly(files("${rootProject.projectDir}/libs/26.3/travelersbackpack-fabric-26.3-11.4.8.jar"))
     compileOnly(files("${rootProject.projectDir}/libs/26.3/FallingTree-26.3-25.jar"))
 }
 

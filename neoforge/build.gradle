@@ -18,5 +18,5 @@ jar.enabled = false
 // always happens in the version projects via srcDirs +=, against each
 // version's own Minecraft + NeoForge.
 neoForge {
-    version = '26.1.2.50-beta'
+    version = '26.1.2.130'
 }

@@ -18,7 +18,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 @Mixin(targets = {"com.natamus.treeharvester_common_forge.processing.LeafProcessing", "com.serilum.treeharvester_common_forge.processing.LeafProcessing"}, remap = false)
 public class LeafProcessingMixin {
 
-    @WrapOperation(method = "breakTreeLeaves",
+    // TreeHarvester 11 queues leaves in queueLeafBreak; older versions do it in breakTreeLeaves.
+    @WrapOperation(method = {"breakTreeLeaves", "queueLeafBreak"},
             at = @At(value = "INVOKE", target = "Ljava/util/concurrent/CopyOnWriteArrayList;add(Ljava/lang/Object;)Z"),
             remap = false)
     private static boolean tagLeaf(CopyOnWriteArrayList instance, Object element, Operation<Boolean> original) {

@@ -5,9 +5,10 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "compat.veinminer.VeinMinerEventMixin",
-    "compat.treeharvester.natamus.LeafEventsMixin",
-    "compat.treeharvester.natamus.LeafProcessingMixin",
-    "compat.treeharvester.natamus.TreeCutEventsMixin",
+    "compat.treeharvester.LeafEventsMixin",
+    "compat.treeharvester.LeafProcessingMixin",
+    "compat.treeharvester.TreeCutEventsMixin",
+    "compat.treeharvester.TreeProcessingMixin",
     "compat.treeharvester.LeavesBlockDecayMixin",
     "compat.fallingtree.BlockBreakListenerMixin",
     "compat.fallingtree.FallingTreeFallingBlockMixin",

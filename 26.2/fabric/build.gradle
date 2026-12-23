@@ -36,7 +36,7 @@ dependencies {
 
     compileOnly(files("${rootProject.projectDir}/libs/26.2/treeharvester-26.2.0-9.4.jar"))
     compileOnly(files("${rootProject.projectDir}/libs/26.2/treeharvester-26.2.0-10.3.jar"))
-    compileOnly(files("${rootProject.projectDir}/libs/26.2/travelersbackpack-fabric-26.2-11.3.2.jar"))
+    compileOnly(files("${rootProject.projectDir}/libs/26.2/travelersbackpack-fabric-26.2-11.3.4.jar"))
     compileOnly(files("${rootProject.projectDir}/libs/26.2/FallingTree-26.2-25.jar"))
 }
 

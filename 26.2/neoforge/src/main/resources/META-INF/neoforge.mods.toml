@@ -8,7 +8,7 @@ issueTrackerURL = "https://github.com/Lukarbonite/AutoPickup/issues"
     version     = "${version}"
     displayName = "AutoPickup"
     description = '''AutoPickup mod by lukarbonite'''
-    logoFile    = "assets/autopickup/icon.png"
+    iconFile    = "assets/autopickup/icon.png"
     authors     = "lukarbonite"
 
     [[mods.contacts]]

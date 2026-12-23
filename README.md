@@ -220,7 +220,7 @@ AutoPickup hooks into core Minecraft mechanics and works seamlessly with most mo
 | **Butchery**               |    Full    | Carcasses dropped by player-killed mobs go to the killer as mob loot                 |
 | **General Block Breakers** | Compatible | Any mod or mechanic that breaks blocks and attributes the break to the player       |
 
-> **VeinMiner** is handled in one of two ways depending on the Minecraft version. VeinMiner **2.12.1+** breaks each vein block through the vanilla player path (`ServerPlayerGameMode.destroyBlock`), so AutoPickup catches it automatically like any general block breaker, so no dedicated code needed. Current Minecraft versions of AutoPickup run against 2.12.1+ and rely on this implicit support, so the explicit compatibility mixin has been **removed in favor of it**. Older Minecraft versions, where VeinMiner has only been updated up to 2.12.0, keep AutoPickup's dedicated VeinMiner compatibility mixin. Either way, whole vein chains are collected with XP.
+> **VeinMiner** is handled in one of two ways depending on its version. VeinMiner **2.12.1+** breaks each vein block through the vanilla player path (`ServerPlayerGameMode.destroyBlock`), so AutoPickup catches it automatically like any general block breaker, so no dedicated code needed. Minecraft 26.2 and newer rely on this implicit support alone. Older Minecraft versions also keep AutoPickup's dedicated VeinMiner compatibility mixin, which only acts on VeinMiner 2.12.0 and below. Either way, whole vein chains are collected with XP.
 
 ### 📋 Technical Details
 

@@ -46,6 +46,12 @@ public class LeafEventsMixin {
         handle(level, pos, () -> original.call(level, pos, entity, tool));
     }
 
+    // TreeHarvester 11 decays most leaves through its own helper instead of calling randomTick here.
+    @WrapOperation(require = 0, method = "onWorldTick", at = @At(value = "INVOKE", target = "Lcom/serilum/treeharvester_common_neoforge/util/Util;decayLeaf(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V"))
+    private static void wrapDecay(ServerLevel world, BlockPos pos, BlockState state, Operation<Void> original) {
+        handle(world, pos, () -> original.call(world, pos, state));
+    }
+
     @WrapOperation(method = "onWorldTick",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;randomTick(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V"),
             remap = true)

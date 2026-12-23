@@ -17,7 +17,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 @Pseudo
 @Mixin(targets = {"com.natamus.treeharvester_common_fabric.processing.LeafProcessing", "com.serilum.treeharvester_common_fabric.processing.LeafProcessing"}, remap = false)
 public class LeafProcessingMixin {
-    @WrapOperation(method = "breakTreeLeaves", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/CopyOnWriteArrayList;add(Ljava/lang/Object;)Z"), remap = false)
+    // TreeHarvester 11 queues leaves in queueLeafBreak; older versions do it in breakTreeLeaves.
+    @WrapOperation(method = {"breakTreeLeaves", "queueLeafBreak"}, at = @At(value = "INVOKE", target = "Ljava/util/concurrent/CopyOnWriteArrayList;add(Ljava/lang/Object;)Z"), remap = false)
     private static boolean tagLeaf(CopyOnWriteArrayList instance, Object element, Operation<Boolean> original) {
         // Note the leaf's owner beside TreeHarvester's list (not in it), for LeafEventsMixin to credit its decay.
         Player breaker = AutoPickupApi.getBlockBreaker();

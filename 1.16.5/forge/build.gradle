@@ -50,7 +50,7 @@ dependencies {
     mappings loom.officialMojangMappings()
     forge "net.minecraftforge:forge:${forge_version}"
 
-    // Forge 36.2.34 ships Mixin 0.8.4 itself; only the annotation processor is needed for the refmap.
+    // Forge 36.2 ships Mixin 0.8.4 itself; only the annotation processor is needed for the refmap.
     annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
 }
 
