@@ -1,0 +1,19 @@
+[package]
+name = "mod-autopickup"
+version = "1.4.21"
+edition = "2024"
+license = "AGPL-3.0-only"
+publish = false
+
+[dependencies]
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+log = "0.4"
+
+[dev-dependencies]
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api", features = ["testing"] }
+
+[workspace]
+
+# The SDK build this mod is made for: `cargo horizon-mod update` moves it.
+[package.metadata.horizon]
+sdk = "4d72ee15124290ff73153c4e6ae696e730b69484"

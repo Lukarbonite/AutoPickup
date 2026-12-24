@@ -1,5 +1,5 @@
 # Publishing a GitHub release builds every jar, attaches them to that release, then uploads them to
-# Modrinth and CurseForge with the release description as the changelog.
+# Modrinth and CurseForge with the release description as the changelog. The Horizon port's file is only attached.
 # Running it by hand from the Actions tab is a practice run: it uploads nothing.
 # If some uploads fail, use "Re-run failed jobs".
 
@@ -18,6 +18,9 @@ concurrency:
 jobs:
   build:
     uses: ./.github/workflows/build.yml
+
+  horizon:
+    uses: ./.github/workflows/horizon.yml
 
   prepare:
     needs: build
@@ -89,6 +92,33 @@ jobs:
       - name: list jars
         id: jars
         run: echo "jars=$(jq -c 'map(.loader + "-" + .minecraft)' publish/targets.json)" >> "$GITHUB_OUTPUT"
+
+  attach-horizon:
+    # After prepare, which stops a release whose tag is not the mod version
+    needs: [horizon, prepare]
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - name: download the Horizon file
+        uses: actions/download-artifact@v4
+        with:
+          name: Horizon
+          path: built
+      - name: attach it to the release
+        # Never replaced once attached: Horizon's mod list checks the file against its recorded hash.
+        run: |
+          gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' > attached.txt
+          for file in built/*.hmod; do
+            if ! grep -qxF "$(basename "$file")" attached.txt; then
+              gh release upload "$RELEASE_TAG" "$file"
+            fi
+          done
 
   publish:
     name: ${{ matrix.site }} ${{ matrix.jar }}

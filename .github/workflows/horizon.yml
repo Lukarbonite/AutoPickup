@@ -1,0 +1,89 @@
+# Builds and tests the Horizon port (horizon/). It is separate from build.yml so that a problem with
+# Horizon's tools never holds up the Java jars.
+
+name: horizon
+on:
+  pull_request:
+    paths: ['horizon/**', 'gradle.properties', '.github/workflows/horizon.yml']
+  push:
+    branches: ['**']
+    paths: ['horizon/**', 'gradle.properties', '.github/workflows/horizon.yml']
+  # Lets release.yml run this same build
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  horizon:
+    runs-on: ubuntu-24.04
+    # Without its caches a run compiles all of Horizon's mod API, which is slow
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+        working-directory: horizon
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v4
+      - name: read versions
+        id: versions
+        # The port is released together with the Java mod, so every file must have the same version.
+        run: |
+          read_key() { tr -d '\r' | sed -n "s/^$1 *= *\"\{0,1\}\([^\" ]*\).*/\1/p" | head -n 1; }
+          version=$(read_key mod_version < ../gradle.properties)
+          check() {
+            if [ "$2" != "$version" ]; then
+              echo "::error file=horizon/$1::version is '$2' but mod_version in gradle.properties is '$version'"
+              exit 1
+            fi
+          }
+          check Cargo.toml "$(read_key version < Cargo.toml)"
+          check horizon-mod.toml "$(read_key version < horizon-mod.toml)"
+          check Cargo.lock "$(grep -A 1 '^name = "mod-autopickup"' Cargo.lock | read_key version)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sdk=$(read_key sdk < Cargo.toml)" >> "$GITHUB_OUTPUT"
+          echo "rust=$(read_key toolchain < horizon-mod.toml)" >> "$GITHUB_OUTPUT"
+      - name: install rust
+        run: rustup toolchain install "${{ steps.versions.outputs.rust }}" --profile minimal
+      - name: cache Horizon's build tool
+        id: tool
+        uses: actions/cache@v4
+        with:
+          path: ~/horizon-tool
+          key: horizon-tool-${{ runner.os }}-${{ steps.versions.outputs.sdk }}
+      - name: build Horizon's build tool
+        # It has to come from the same Horizon commit as the SDK the port is made for
+        if: steps.tool.outputs.cache-hit != 'true'
+        run: >-
+          cargo "+${{ steps.versions.outputs.rust }}" install --locked --root ~/horizon-tool
+          --git https://github.com/horizon-rust/horizon --rev "${{ steps.versions.outputs.sdk }}" cargo-horizon-mod
+      - name: cache the compiled SDK
+        # Only the port's own code is compiled again until it moves to another Horizon
+        uses: actions/cache@v4
+        with:
+          path: |
+            horizon/.horizon
+            horizon/target/horizon-mod
+            horizon/target/debug
+          key: horizon-sdk-${{ runner.os }}-${{ steps.versions.outputs.sdk }}-${{ steps.versions.outputs.rust }}-${{ hashFiles('horizon/Cargo.lock') }}
+          restore-keys: horizon-sdk-${{ runner.os }}-${{ steps.versions.outputs.sdk }}-${{ steps.versions.outputs.rust }}-
+      - name: build
+        run: |
+          export PATH="$HOME/horizon-tool/bin:$PATH"
+          cargo horizon-mod build --wasm
+          cargo horizon-mod check target/horizon-mod/autopickup.hmod
+      - name: test
+        # After the build, which downloads the SDK the tests need
+        run: cargo "+${{ steps.versions.outputs.rust }}" test --locked
+      - name: name the file like the jars
+        run: |
+          mkdir -p target/dist
+          cp target/horizon-mod/autopickup.hmod "target/dist/autopickup-horizon-${{ steps.versions.outputs.version }}.hmod"
+      - name: capture build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Horizon
+          path: horizon/target/dist/*.hmod
+          if-no-files-found: error
+          overwrite: true

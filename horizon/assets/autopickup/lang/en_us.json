@@ -1,0 +1,16 @@
+{
+  "autopickup.setting.master": "AutoPickup",
+  "autopickup.setting.master.tooltip": "Turns the whole mod on or off for you.",
+  "autopickup.setting.blocks": "Blocks",
+  "autopickup.setting.blocks.tooltip": "Pick up what you break, shear, brush or harvest, and the contents of chests, chest boats and minecarts you break.",
+  "autopickup.setting.blockxp": "Block XP",
+  "autopickup.setting.blockxp.tooltip": "Pick up XP from the blocks you break.",
+  "autopickup.setting.mobloot": "Mob Loot",
+  "autopickup.setting.mobloot.tooltip": "Pick up what the mobs you kill drop.",
+  "autopickup.setting.mobxp": "Mob XP",
+  "autopickup.setting.mobxp.tooltip": "Pick up XP from the mobs you kill.",
+  "autopickup.setting.splitmobloot": "Split Mob Loot",
+  "autopickup.setting.splitmobloot.tooltip": "Share mob loot with the other players who fought the mob and also share.",
+  "autopickup.setting.splitmobxp": "Split Mob XP",
+  "autopickup.setting.splitmobxp.tooltip": "Share mob XP with the other players who fought the mob and also share."
+}

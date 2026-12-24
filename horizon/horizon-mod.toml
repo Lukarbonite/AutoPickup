@@ -1,0 +1,15 @@
+id = "autopickup"
+name = "AutoPickup"
+version = "1.4.21"
+description = "What you break, kill or harvest goes straight into your inventory, and only yours."
+authors = ["Lukarbonite"]
+license = "AGPL-3.0"
+homepage = "https://github.com/Lukarbonite/AutoPickup"
+issues = "https://github.com/Lukarbonite/AutoPickup/issues"
+api = "0.2"
+side = "server"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "69217f17f1ce28f726851e5e3bb035f65b02a09e43b844b775c96ff0a67f93253f69e0e87dc91e83e3dd3bfa8c9f552d6974f6bad75098a238fb032f45072441"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
