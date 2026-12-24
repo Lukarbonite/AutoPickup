@@ -1,0 +1,2 @@
+// A separate build from the mod itself, so publishing does not have to set up every Minecraft version.
+rootProject.name = 'autopickup-publish'

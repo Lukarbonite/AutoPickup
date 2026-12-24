@@ -1,0 +1,20 @@
+[
+  { "loader": "forge", "minecraft": "1.12.2", "gameVersions": ["1.12.2"], "requires": ["mixinbooter"], "optional": [] },
+  { "loader": "forge", "minecraft": "1.16.5", "gameVersions": ["1.16.5"], "requires": [], "optional": [] },
+  { "loader": "forge", "minecraft": "1.20.1", "gameVersions": ["1.20.1"], "requires": [], "optional": ["yacl"] },
+  { "loader": "forge", "minecraft": "1.21.0-1", "gameVersions": ["1.21", "1.21.1"], "requires": [], "optional": [] },
+  { "loader": "neoforge", "minecraft": "1.21.0-1", "gameVersions": ["1.21", "1.21.1"], "requires": [], "optional": ["yacl"] },
+  { "loader": "neoforge", "minecraft": "1.21.9-11", "gameVersions": ["1.21.9", "1.21.10", "1.21.11"], "requires": [], "optional": ["yacl"] },
+  { "loader": "neoforge", "minecraft": "26.1.2", "gameVersions": ["26.1", "26.1.1", "26.1.2"], "requires": [], "optional": ["yacl"] },
+  { "loader": "neoforge", "minecraft": "26.2", "gameVersions": ["26.2"], "requires": [], "optional": ["yacl"] },
+  { "loader": "neoforge", "minecraft": "26.3", "gameVersions": ["26.3"], "requires": [], "optional": ["yacl"] },
+  { "loader": "neoforge", "minecraft": "26.4.1", "gameVersions": ["26.4", "26.4.1"], "requires": [], "optional": ["yacl"] },
+  { "loader": "fabric", "minecraft": "1.16.5", "gameVersions": ["1.16.5"], "requires": ["fabric-api"], "optional": ["modmenu"] },
+  { "loader": "fabric", "minecraft": "1.20.1", "gameVersions": ["1.20.1"], "requires": ["fabric-api"], "optional": ["modmenu", "yacl"] },
+  { "loader": "fabric", "minecraft": "1.21.0-1", "gameVersions": ["1.21", "1.21.1"], "requires": ["fabric-api"], "optional": ["modmenu", "yacl"] },
+  { "loader": "fabric", "minecraft": "1.21.9-11", "gameVersions": ["1.21.9", "1.21.10", "1.21.11"], "requires": ["fabric-api"], "optional": ["modmenu", "yacl"] },
+  { "loader": "fabric", "minecraft": "26.1.2", "gameVersions": ["26.1", "26.1.1", "26.1.2"], "requires": ["fabric-api"], "optional": ["modmenu", "yacl"] },
+  { "loader": "fabric", "minecraft": "26.2", "gameVersions": ["26.2"], "requires": ["fabric-api"], "optional": ["modmenu", "yacl"] },
+  { "loader": "fabric", "minecraft": "26.3", "gameVersions": ["26.3"], "requires": ["fabric-api"], "optional": ["modmenu", "yacl"] },
+  { "loader": "fabric", "minecraft": "26.4.1", "gameVersions": ["26.4", "26.4.1"], "requires": ["fabric-api"], "optional": ["modmenu", "yacl"] }
+]

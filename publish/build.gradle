@@ -1,0 +1,160 @@
+import groovy.json.JsonSlurper
+
+// Uploads the release jars to Modrinth and CurseForge. targets.json lists every jar and what it supports.
+// Only practises unless -Pupload is given: ./gradlew -p publish publishMods
+plugins {
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
+}
+
+def modProperties = new Properties()
+file('../gradle.properties').withInputStream { modProperties.load(it) }
+version = modProperties.getProperty('mod_version')
+
+def upload = project.hasProperty('upload')
+def dist = file(findProperty('dist') ?: 'build/dist')
+def changelogFile = new File(dist, 'changelog.md')
+def changelogText = changelogFile.exists() ? changelogFile.getText('UTF-8').trim() : ''
+
+def modrinthApi = findProperty('modrinthApi') ?: 'https://api.modrinth.com/v2'
+def curseforgeApi = findProperty('curseforgeApi') ?: 'https://minecraft.curseforge.com'
+// Mods whose CurseForge name differs from their Modrinth one
+def curseforgeSlugs = ['mixinbooter': 'mixin-booter']
+
+def targets = new JsonSlurper().parse(file('targets.json')).collect {
+    it + [name: "${it.loader}-${it.minecraft}".toString(),
+          jar : "autopickup-${it.loader}-${version}+${it.minecraft}.jar".toString()]
+}
+
+// -Ponly=fabric-26.4.1 and -Psite=modrinth narrow a run down to one jar and one site
+def only = findProperty('only')
+def site = findProperty('site')
+def selected = targets.findAll { only == null || it.name == only }
+if (selected.isEmpty())
+{
+    throw new GradleException("No jar called '${only}' in targets.json")
+}
+if (!(site in [null, 'modrinth', 'curseforge']))
+{
+    throw new GradleException("Unknown site '${site}'")
+}
+
+publishMods {
+    dryRun = !upload
+    type = System.getenv('RELEASE_IS_PRERELEASE') == 'true' ? BETA : STABLE
+    changelog = changelogText ?: 'Practice run'
+
+    selected.each { target ->
+        def id = target.name.replaceAll(/\W/, '_')
+        if (site != 'curseforge')
+        {
+            modrinth("modrinth_${id}") {
+                apiEndpoint = modrinthApi
+                accessToken = providers.environmentVariable('MODRINTH_TOKEN')
+                projectId = 'ycs4OjaI'
+                environment = SERVER_ONLY_CLIENT_OPTIONAL
+                file = new File(dist, target.jar)
+                version = "${project.version}+${target.minecraft}"
+                displayName = "Simple AutoPickup ${project.version}+${target.minecraft}"
+                modLoaders.add(target.loader)
+                minecraftVersions.addAll(target.gameVersions)
+                requires(*target.requires)
+                optional(*target.optional)
+            }
+        }
+        if (site != 'modrinth')
+        {
+            curseforge("curseforge_${id}") {
+                apiEndpoint = curseforgeApi
+                accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+                projectId = '1309048'
+                client = true
+                server = true
+                // CurseForge may accept the same file twice, so a failed upload is never retried blindly
+                maxRetries = 1
+                file = new File(dist, target.jar)
+                displayName = target.jar
+                modLoaders.add(target.loader)
+                minecraftVersions.addAll(target.gameVersions)
+                requires(*target.requires.collect { curseforgeSlugs.getOrDefault(it, it) })
+                optional(*target.optional.collect { curseforgeSlugs.getOrDefault(it, it) })
+            }
+        }
+    }
+}
+
+// Finds anything that would make an upload fail before the first one goes out
+tasks.register('checkRelease') {
+    description = 'Checks the jars, release tag, changelog, tokens and Minecraft versions before publishing.'
+    doLast {
+        def problems = []
+        def fetch = { String url, Map headers = [:] ->
+            def connection = new URI(url).toURL().openConnection()
+            connection.connectTimeout = 20000
+            connection.readTimeout = 60000
+            headers.each { key, value -> connection.setRequestProperty(key, value) }
+            new JsonSlurper().parse(connection.inputStream, 'UTF-8')
+        }
+
+        def tag = System.getenv('RELEASE_TAG')
+        if (upload && tag != project.version)
+        {
+            problems << "The release tag is '${tag}' but mod_version is '${project.version}'"
+        }
+        if (upload && changelogText.isEmpty())
+        {
+            problems << 'The release has no description to use as the changelog'
+        }
+
+        def expected = targets*.jar
+        def present = (dist.list() ?: [] as String[]).findAll { it.endsWith('.jar') }
+        (expected - present).each { problems << "Missing jar: ${it}" }
+        (present - expected).each { problems << "Jar not listed in targets.json: ${it}" }
+
+        def gameVersions = targets*.gameVersions.flatten().unique()
+        def modrinthVersions = fetch("${modrinthApi}/tag/game_version")*.version
+        (gameVersions - modrinthVersions).each { problems << "Modrinth does not know Minecraft ${it}" }
+
+        ['MODRINTH_TOKEN', 'CURSEFORGE_TOKEN'].findAll { !System.getenv(it) }.each {
+            if (upload)
+            {
+                problems << "The ${it} secret is not set"
+            }
+            else
+            {
+                logger.warn("${it} is not set, so it could not be checked")
+            }
+        }
+        def curseforgeToken = System.getenv('CURSEFORGE_TOKEN')
+        if (curseforgeToken)
+        {
+            try
+            {
+                def known = fetch("${curseforgeApi}/api/game/versions", ['X-Api-Token': curseforgeToken])*.name
+                (gameVersions - known).each { problems << "CurseForge does not know Minecraft ${it}" }
+            }
+            catch (IOException e)
+            {
+                problems << "CurseForge did not accept the token: ${e.message}"
+            }
+        }
+
+        def plan = new StringBuilder("### ${upload ? 'Release' : 'Practice run for'} ${project.version}\n\n")
+        plan << '| Jar | Minecraft | Requires | Optional |\n|:--|:--|:--|:--|\n'
+        targets.each {
+            plan << "| ${it.jar} | ${it.gameVersions.join(', ')} | ${it.requires.join(', ')} | ${it.optional.join(', ')} |\n"
+        }
+        problems.each { plan << "\n- ❌ ${it}" }
+        println plan
+        def summary = System.getenv('GITHUB_STEP_SUMMARY')
+        if (summary)
+        {
+            new File(summary).append(plan.toString() + '\n', 'UTF-8')
+        }
+
+        if (!problems.isEmpty())
+        {
+            throw new GradleException("Not ready to publish:\n- ${problems.join('\n- ')}")
+        }
+        println "${targets.size()} jars ready for each site"
+    }
+}

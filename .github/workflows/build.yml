@@ -4,7 +4,13 @@
 # against bad commits.
 
 name: build
-on: [pull_request, push]
+on:
+  pull_request:
+  push:
+    # Not tags: publishing a release creates one, and release.yml already builds it.
+    branches: ['**']
+  # Lets release.yml run this same build
+  workflow_call:
 
 jobs:
   build:
