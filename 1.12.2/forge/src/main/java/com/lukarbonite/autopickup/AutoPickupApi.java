@@ -4,6 +4,7 @@ import com.lukarbonite.autopickup.core.Mending;
 import com.lukarbonite.autopickup.core.Settings;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.init.Enchantments;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
@@ -72,14 +73,29 @@ public final class AutoPickupApi {
         List<ItemStack> unpicked = new ArrayList<>();
         for (ItemStack stack : drops) {
             if (stack.isEmpty()) continue;
-            // Like Inventory.add on newer versions: true if anything was stored, shrinking the stack.
-            if (player.inventory.addItemStackToInventory(stack)) {
-                if (!stack.isEmpty()) unpicked.add(stack);
-            } else {
+            // Both shrink the stack by what was stored, like Inventory.add on newer versions.
+            if (player.isCreative())
+            {
+                addInCreative(player.inventory, stack);
+            }
+            else
+            {
+                player.inventory.addItemStackToInventory(stack);
+            }
+            if (!stack.isEmpty())
+            {
                 unpicked.add(stack);
             }
         }
         return unpicked;
+    }
+
+    /** Creative inventories delete whatever does not fit, so this only hands over what does. */
+    private static void addInCreative(InventoryPlayer inventory, ItemStack stack) {
+        while (!stack.isEmpty() && (inventory.getFirstEmptyStack() != -1 || inventory.storeItemStack(stack) != -1))
+        {
+            inventory.addItemStackToInventory(stack.splitStack(1));
+        }
     }
 
     public static void tryPickupMobExperience(EntityPlayer player, int experience) {

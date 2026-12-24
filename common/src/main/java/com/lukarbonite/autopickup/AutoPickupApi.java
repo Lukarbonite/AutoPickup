@@ -5,6 +5,7 @@ import com.lukarbonite.autopickup.core.Settings;
 import com.lukarbonite.autopickup.platform.VersionHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -97,13 +98,29 @@ public final class AutoPickupApi {
                 if (stack.isEmpty()) break;
             }
             if (stack.isEmpty()) continue; // A handler took all of it
-            if (VersionHelper.INSTANCE.getInventory(player).add(stack)) {
-                if (!stack.isEmpty()) unpicked.add(stack);
-            } else {
+            Inventory inventory = VersionHelper.INSTANCE.getInventory(player);
+            if (player.isCreative())
+            {
+                addInCreative(inventory, stack);
+            }
+            else
+            {
+                inventory.add(stack);
+            }
+            if (!stack.isEmpty())
+            {
                 unpicked.add(stack);
             }
         }
         return unpicked;
+    }
+
+    /** Creative inventories delete whatever does not fit, so this only hands over what does. */
+    private static void addInCreative(Inventory inventory, ItemStack stack) {
+        while (!stack.isEmpty() && (inventory.getFreeSlot() != -1 || inventory.getSlotWithRemainingSpace(stack) != -1))
+        {
+            inventory.add(stack.split(1));
+        }
     }
 
     public static void tryPickupMobExperience(Player player, int experience) {

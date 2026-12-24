@@ -11,6 +11,7 @@
     "BlockMixin",
     "BlockUseWithoutItemMixin",
     "ItemFrameMixin",
+    "VehicleMixin",
     "BlockDropExperienceMixin",
     "ServerPlayerGameModeMixin",
     "MobLootMixin",

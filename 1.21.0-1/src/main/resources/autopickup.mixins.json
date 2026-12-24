@@ -8,6 +8,7 @@
     "BlockMixin",
     "BlockUseWithoutItemMixin",
     "ItemFrameMixin",
+    "VehicleMixin",
     "BlockDropExperienceMixin",
     "ExperienceOrbAwardMixin",
     "ServerPlayerGameModeMixin",

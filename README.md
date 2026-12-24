@@ -48,7 +48,7 @@ Otherwise, use /autopickup gui
 
 **Settings available:**
 - Master Toggle
-- Block Item Pickup
+- Block Item Pickup (also covers item frames, boats and minecarts)
 - Block Experience Pickup
 - Mob Loot Pickup
 - Mob Experience Pickup
@@ -237,11 +237,12 @@ AutoPickup intercepts drops at these injection points:
 - `ExperienceOrb.award()` - Captures XP spawned directly by block-breaking mods that bypass the vanilla XP pipeline
 - `ServerPlayerGameMode.useItemOn()` - Right-click harvesting (sweet berries, jukebox disc ejection, crops via the RightClickHarvest mod, etc.)
 - `ItemFrame.hurt()` / `hurtServer()` - Items removed from item frames by left-clicking
+- `VehicleEntity.hurt()` / `hurtServer()` - Boats and minecarts broken by a player, with everything stored in them (chest boats, chest and hopper minecarts)
 - `Mob.interact()` / `ShearsItem.interactLivingEntity()` - Shearing drops (wool, snow golem pumpkins, mooshroom mushrooms)
 - `BrushableBlockEntity.dropContent()` - Brushing suspicious sand/gravel
 - `LivingEntity.dropFromEntityInteractLootTable()` - Brushing armadillos for scutes
 
-On **1.12.2**, block and mob drops come from Forge's `HarvestDropsEvent`, `LivingDropsEvent` and `LivingExperienceDropEvent`, and the rest from the 1.12.2 equivalents of the hooks above (`PlayerInteractionManager.tryHarvestBlock()` / `processRightClickBlock()`, `World.destroyBlock()`, `WorldServer.spawnEntity()`, `Block.dropXpOnBlockBreak()`, `EntityItemFrame.attackEntityFrom()`, `ItemShears.itemInteractionForEntity()`). `EntityLivingBase.onDeath()` is scoped from its call in `attackEntityFrom()`, so drops that horses, donkeys, llamas and pigs make after the drops event (inventory, chests, saddles) count as mob loot too, and leads dropped by the corpse on its next tick are collected the same way. The mod compatibility above does not apply there.
+On **1.12.2**, block and mob drops come from Forge's `HarvestDropsEvent`, `LivingDropsEvent` and `LivingExperienceDropEvent`, and the rest from the 1.12.2 equivalents of the hooks above (`PlayerInteractionManager.tryHarvestBlock()` / `processRightClickBlock()`, `World.destroyBlock()`, `WorldServer.spawnEntity()`, `Block.dropXpOnBlockBreak()`, `EntityItemFrame.attackEntityFrom()`, `EntityMinecart` / `EntityBoat.attackEntityFrom()`, `ItemShears.itemInteractionForEntity()`). `EntityLivingBase.onDeath()` is scoped from its call in `attackEntityFrom()`, so drops that horses, donkeys, llamas and pigs make after the drops event (inventory, chests, saddles) count as mob loot too, and leads dropped by the corpse on its next tick are collected the same way. The mod compatibility above does not apply there.
 
 This broad compatibility means **most mods work automatically** without explicit support.
 

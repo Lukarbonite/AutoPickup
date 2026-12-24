@@ -15,6 +15,7 @@
     "DamageTrackerMixin",
     "BlockUseWithoutItemMixin",
     "ItemFrameMixin",
+    "VehicleMixin",
     "BrushableBlockMixin",
     "BrushEntityMixin",
     "ShearMixin"
