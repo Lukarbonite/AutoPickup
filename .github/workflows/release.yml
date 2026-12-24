@@ -37,8 +37,14 @@ jobs:
         with:
           java-version: 25
           distribution: 'temurin'
-      - name: setup gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: cache the publishing plugin
+        # The upload jobs reuse this copy. Downloading it in all of them at once gets some of them refused.
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: publish-gradle-${{ hashFiles('publish/build.gradle', 'gradle/wrapper/gradle-wrapper.properties') }}
       - name: download built jars
         uses: actions/download-artifact@v4
         with:
@@ -119,11 +125,14 @@ jobs:
         with:
           java-version: 25
           distribution: 'temurin'
-      - name: setup gradle
+      - name: restore the publishing plugin
         if: steps.earlier.outputs.count == '0'
-        uses: gradle/actions/setup-gradle@v4
+        uses: actions/cache/restore@v4
         with:
-          cache-read-only: true
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: publish-gradle-${{ hashFiles('publish/build.gradle', 'gradle/wrapper/gradle-wrapper.properties') }}
       - name: download release files
         if: steps.earlier.outputs.count == '0'
         uses: actions/download-artifact@v4
